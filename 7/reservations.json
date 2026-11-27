@@ -1,0 +1,51 @@
+[
+  {
+    "reservation_id": "QDS-1001",
+    "party_size": 4,
+    "day": "يوم الجمعة",
+    "time": "الساعة 8:00 مساءً",
+    "timestamp": "2026-11-15 19:30:00"
+  },
+  {
+    "reservation_id": "QDS-1129",
+    "party_size": 4,
+    "day": "غداً (بكرة)",
+    "time": "الساعة 8:00 مساءً",
+    "timestamp": "2026-11-15 21:10:35"
+  },
+  {
+    "reservation_id": "QDS-4649",
+    "party_size": 4,
+    "day": "غداً (بكرة)",
+    "time": "8:00 مساءً",
+    "timestamp": "2026-11-15 21:11:11"
+  },
+  {
+    "reservation_id": "QDS-9743",
+    "party_size": 5,
+    "day": "يوم الجمعة",
+    "time": "7:30 مساءً",
+    "timestamp": "2026-11-15 21:11:11"
+  },
+  {
+    "reservation_id": "QDS-1175",
+    "party_size": 5,
+    "day": "يوم الاحد",
+    "time": "الساعة 12:00 ظهراً",
+    "timestamp": "2026-11-15 21:55:41"
+  },
+  {
+    "reservation_id": "QDS-7228",
+    "party_size": 8,
+    "day": "يوم الاربعاء",
+    "time": "الساعة 12:00 ظهراً",
+    "timestamp": "2026-11-15 22:06:20"
+  },
+  {
+    "reservation_id": "QDS-9471",
+    "party_size": 10,
+    "day": "يوم الاربعاء",
+    "time": "الساعة 12:00 ظهراً",
+    "timestamp": "2026-11-15 22:07:58"
+  }
+]

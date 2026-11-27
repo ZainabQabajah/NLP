@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مطعم القدس | أشهى المأكولات الشرقية والغربية</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Google Fonts for Arabic typography (with local fallbacks) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Amiri:wght@700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="site-container">
+        <!-- Hero Section -->
+        <main class="hero-section">
+            <div class="hero-content">
+                <!-- Circular Restaurant Badge Logo (SVG) -->
+                <div class="restaurant-logo" aria-label="شعار مطعم القدس">
+                    <svg viewBox="0 0 200 200" width="130" height="130" class="logo-svg">
+                        <!-- Outer Circles -->
+                        <circle cx="100" cy="100" r="95" fill="#6d1a24" stroke="#c59b27" stroke-width="3" />
+                        <circle cx="100" cy="100" r="85" fill="#4d121a" stroke="#8d2633" stroke-width="2" stroke-dasharray="4 3" />
+                        
+                        <!-- Golden Fork (Left) -->
+                        <g fill="#e5b842">
+                            <rect x="42" y="65" width="3" height="42" rx="1.5" />
+                            <rect x="47" y="65" width="3" height="42" rx="1.5" />
+                            <rect x="52" y="65" width="3" height="42" rx="1.5" />
+                            <path d="M40 107 C40 118, 54 118, 54 107 Z" />
+                            <rect x="46" y="116" width="4" height="28" rx="2" />
+                        </g>
+
+                        <!-- Golden Plate with Cloche / Dome (Center) -->
+                        <g fill="#e5b842">
+                            <!-- Steam curls -->
+                            <path d="M92 48 Q95 40 92 34" stroke="#e5b842" stroke-width="2.5" fill="none" stroke-linecap="round" />
+                            <path d="M100 45 Q104 37 100 30" stroke="#e5b842" stroke-width="2.5" fill="none" stroke-linecap="round" />
+                            <path d="M108 48 Q111 40 108 34" stroke="#e5b842" stroke-width="2.5" fill="none" stroke-linecap="round" />
+
+                            <!-- Dome Handle -->
+                            <ellipse cx="100" cy="56" rx="6" ry="4" />
+                            <!-- Dome (Cloche) -->
+                            <path d="M72 96 C72 65, 128 65, 128 96 Z" />
+                            <!-- Platter / Tray Base -->
+                            <rect x="66" y="99" width="68" height="9" rx="4" />
+                            <rect x="74" y="112" width="52" height="4" rx="2" />
+                            <!-- Tray stand / feet -->
+                            <rect x="70" y="109" width="5" height="5" rx="1" />
+                            <rect x="85" y="109" width="5" height="5" rx="1" />
+                            <rect x="100" y="109" width="5" height="5" rx="1" />
+                            <rect x="110" y="109" width="5" height="5" rx="1" />
+                            <rect x="125" y="109" width="5" height="5" rx="1" />
+                        </g>
+
+                        <!-- Golden Knife (Right) -->
+                        <g fill="#e5b842">
+                            <path d="M145 65 C154 68, 154 105, 149 116 L145 116 Z" />
+                            <rect x="144" y="116" width="4.5" height="28" rx="2" />
+                        </g>
+
+                        <!-- Ornamental bottom flourish -->
+                        <path d="M85 138 Q100 144 115 138" stroke="#e5b842" stroke-width="2" fill="none" stroke-linecap="round" />
+                    </svg>
+                </div>
+
+                <!-- Title & Tagline -->
+                <h1 class="restaurant-name">مطعم القدس</h1>
+                <p class="restaurant-tagline">أشهى المأكولات الشرقية والغربية</p>
+
+                <!-- Golden Ornamental Divider -->
+                <div class="ornament-divider">
+                    <span class="line"></span>
+                    <span class="diamond">◆</span>
+                    <span class="line"></span>
+                </div>
+
+                <!-- Info Badges Row -->
+                <div class="info-badges-row">
+                    <div class="badge-item">
+                        <span class="badge-icon">
+                            <!-- Clock Icon -->
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10" />
+                                <polyline points="12 6 12 12 16 14" />
+                            </svg>
+                        </span>
+                        <span class="badge-text">يومياً 12 ظهراً - 12 ليلاً</span>
+                    </div>
+
+                    <div class="badge-item">
+                        <span class="badge-icon">
+                            <!-- Delivery Motorbike Icon -->
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="5" cy="18" r="3" />
+                                <circle cx="19" cy="18" r="3" />
+                                <path d="M12 18V8l3-3h3" />
+                                <path d="M8 12h5l3 6" />
+                            </svg>
+                        </span>
+                        <span class="badge-text">توصيل مجاني فوق 50 شيكل</span>
+                    </div>
+
+                    <div class="badge-item">
+                        <span class="badge-icon">
+                            <!-- Phone Icon -->
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                            </svg>
+                        </span>
+                        <span class="badge-text phone-num">0599123456</span>
+                    </div>
+                </div>
+
+                <!-- Call To Action Button -->
+                <button id="open-chat-btn" class="cta-button" onclick="toggleChat(true)">
+                    <span class="cta-icon">
+                        <!-- Chat Bubble Icon -->
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                            <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H5.17L4 17.17V4h16v12z"/>
+                            <circle cx="8" cy="10" r="1.5"/>
+                            <circle cx="12" cy="10" r="1.5"/>
+                            <circle cx="16" cy="10" r="1.5"/>
+                        </svg>
+                    </span>
+                    <span>احجز طاولتك أو اسألنا</span>
+                </button>
+            </div>
+        </main>
+
+        <!-- Floating Chat Widget Container -->
+        <div id="chat-widget" class="chat-widget active" aria-live="polite">
+            <!-- Chat Card Window -->
+            <div id="chat-window" class="chat-window">
+                <!-- Header -->
+                <header class="chat-header">
+                    <button class="close-btn" onclick="toggleChat(false)" title="إغلاق المحادثة" aria-label="إغلاق">
+                        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+
+                    <div class="header-titles">
+                        <h2 class="header-title">مساعد مطعم القدس</h2>
+                        <p class="header-subtitle">حجز طاولات واستفسارات</p>
+                    </div>
+
+                    <div class="header-logo-badge" title="مطعم القدس">
+                        <svg viewBox="0 0 100 100" width="34" height="34">
+                            <circle cx="50" cy="50" r="46" fill="#50121a" stroke="#c59b27" stroke-width="2" />
+                            <!-- Dome / Cloche -->
+                            <path d="M30 55 C30 35, 70 35, 70 55 Z" fill="#e5b842" />
+                            <rect x="25" y="58" width="50" height="6" rx="3" fill="#e5b842" />
+                            <circle cx="50" cy="32" r="4" fill="#e5b842" />
+                        </svg>
+                    </div>
+                </header>
+
+                <!-- Messages Stream -->
+                <div id="chat-messages" class="chat-messages">
+                    <!-- Default welcome message matching screenshot -->
+                    <div class="message-wrapper bot">
+                        <div class="bubble bot-bubble">
+                            أهلاً بك في مطعم القدس! اختر: 1) حجز طاولة 2) استفسارات عامة
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Action Chips -->
+                <div class="quick-chips" id="quick-chips">
+                    <button type="button" class="chip" onclick="sendQuickMessage('1')">🍽️ 1) حجز طاولة</button>
+                    <button type="button" class="chip" onclick="sendQuickMessage('2')">❓ 2) استفسارات عامة</button>
+                    <button type="button" class="chip" onclick="sendQuickMessage('شو أسعار المشاوي؟')">🥩 أسعار المشاوي</button>
+                    <button type="button" class="chip" onclick="sendQuickMessage('متى أوقات الدوام؟')">⏰ أوقات الدوام</button>
+                    <button type="button" class="chip" onclick="sendQuickMessage('معلومات التوصيل')">🛵 التوصيل</button>
+                </div>
+
+                <!-- Footer Input Area -->
+                <footer class="chat-footer">
+                    <form id="chat-form" onsubmit="handleChatSubmit(event)">
+                        <div class="input-container">
+                            <input 
+                                type="text" 
+                                id="message-input" 
+                                class="message-input" 
+                                placeholder="اكتب رسالتك..." 
+                                autocomplete="off"
+                                required
+                            />
+                            <button type="submit" id="send-button" class="send-btn" aria-label="إرسال">
+                                <!-- Paper Plane SVG Icon -->
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                                    <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </form>
+                </footer>
+            </div>
+
+            <!-- Floating Launcher Circle Button -->
+            <button id="chat-toggle-btn" class="chat-launcher" onclick="toggleChat()" title="مساعد مطعم القدس" aria-label="فتح الدردشة">
+                <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor">
+                    <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main JavaScript -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

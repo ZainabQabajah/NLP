@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مساعد جامعة بوليتكنك فلسطين | PPU Smart Assistant</title>
+    <!-- خطوط جوجل العربية الحديثة (Cairo و Tajawal) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="chat-app-wrapper">
+        <!-- الحاوية الرئيسية للشات -->
+        <main class="chat-card">
+            
+            <!-- رأس الصفحة والهوية البصرية للجامعة -->
+            <header class="chat-header">
+                <div class="brand-info">
+                    <div class="logo-badge">
+                        <!-- أيقونة / شعار الجامعة بتقنية SVG عالية الدقة -->
+                        <svg class="ppu-emblem" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="48" height="48" rx="12" fill="#0c2340"/>
+                            <!-- قبعة التخرج والصرح الأكاديمي -->
+                            <path d="M24 11L10 18L24 25L38 18L24 11Z" fill="#ffffff"/>
+                            <path d="M15 21.5V29C15 33.5 19 37 24 37C29 37 33 33.5 33 29V21.5L24 26L15 21.5Z" fill="#3b82f6"/>
+                            <path d="M38 18V28" stroke="#facc15" stroke-width="2" stroke-linecap="round"/>
+                            <circle cx="38" cy="29" r="2" fill="#facc15"/>
+                        </svg>
+                        <span class="online-indicator" title="متصل الآن"></span>
+                    </div>
+                    <div class="header-titles">
+                        <h1 class="university-name">جامعة بوليتكنك فلسطين</h1>
+                        <p class="assistant-tagline">المساعد الطلابي الذكي • Palestine Polytechnic University</p>
+                    </div>
+                </div>
+
+                <div class="header-actions">
+                    <button id="clearChatBtn" class="action-btn" title="بدء محادثة جديدة" aria-label="بدء محادثة جديدة">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+                            <path d="M21 3v5h-5"/>
+                            <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/>
+                            <path d="M8 16H3v5"/>
+                        </svg>
+                        <span class="btn-text">محادثة جديدة</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- مساحة عرض الرسائل -->
+            <section class="messages-area" id="messagesArea" aria-live="polite">
+                
+                <!-- رسالة الترحيب الافتراضية -->
+                <div class="message-row bot-row" id="welcomeMessageRow">
+                    <div class="avatar bot-avatar">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2M7.5 13A2.5 2.5 0 0 0 5 15.5 2.5 2.5 0 0 0 7.5 18a2.5 2.5 0 0 0 2.5-2.5A2.5 2.5 0 0 0 7.5 13m9 0a2.5 2.5 0 0 0-2.5 2.5 2.5 2.5 0 0 0 2.5 2.5 2.5 2.5 0 0 0 2.5-2.5 2.5 2.5 0 0 0-2.5-2.5"/>
+                        </svg>
+                    </div>
+                    <div class="bubble bot-bubble">
+                        <div class="bubble-header">
+                            <span class="sender-name">مساعد البوليتكنك</span>
+                        </div>
+                        <div class="bubble-text">
+                            أهلاً وسهلاً! أنا مساعد جامعة بوليتكنك فلسطين، كيف بقدر أساعدك؟
+                        </div>
+                        <div class="bubble-footer">
+                            <span class="timestamp" id="initialTimestamp"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- الأسئلة المقترحة السريعة -->
+                <div class="suggested-questions-box" id="suggestedQuestionsBox">
+                    <p class="suggestions-label">💡 استفسارات شائعة مقترحة:</p>
+                    <div class="suggestions-grid">
+                        <button class="suggestion-chip" type="button" data-question="كيف أسجل في الجامعة؟">
+                            <span>كيف أسجل في الجامعة؟</span>
+                            <span class="chip-arrow">←</span>
+                        </button>
+                        <button class="suggestion-chip" type="button" data-question="ما هي تخصصات الجامعة؟">
+                            <span>ما هي تخصصات الجامعة؟</span>
+                            <span class="chip-arrow">←</span>
+                        </button>
+                        <button class="suggestion-chip" type="button" data-question="كيف أقدم على مساعدة مالية؟">
+                            <span>كيف أقدم على مساعدة مالية؟</span>
+                            <span class="chip-arrow">←</span>
+                        </button>
+                        <button class="suggestion-chip" type="button" data-question="أين يقع موقع الجامعة؟">
+                            <span>أين يقع موقع الجامعة؟</span>
+                            <span class="chip-arrow">←</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- مؤشر التحميل والكتابة (مخفي افتراضياً) -->
+                <div class="message-row bot-row loading-row" id="typingIndicator" style="display: none;">
+                    <div class="avatar bot-avatar">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2"/>
+                        </svg>
+                    </div>
+                    <div class="bubble bot-bubble typing-bubble">
+                        <div class="typing-dots">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                        <span class="typing-text">المساعد يكتب الآن...</span>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- صندوق تنبيه الأخطاء (مخفي افتراضياً) -->
+            <div id="errorAlert" class="error-alert" role="alert" style="display: none;">
+                <span class="error-icon">⚠️</span>
+                <span id="errorMessage" class="error-text">حدث خطأ ما</span>
+                <button id="closeErrorBtn" class="close-error-btn" type="button" aria-label="إغلاق التنبيه">✕</button>
+            </div>
+
+            <!-- شريط الإدخال والإرسال -->
+            <footer class="chat-input-bar">
+                <form id="chatForm" class="input-form" onsubmit="return false;">
+                    <div class="input-container">
+                        <input 
+                            type="text" 
+                            id="messageInput" 
+                            class="chat-input" 
+                            placeholder="اكتب استفسارك هنا (مثال: ما هي تخصصات الهندسة؟)..." 
+                            autocomplete="off"
+                            maxlength="500"
+                            aria-label="رسالتك للشات بوت"
+                        />
+                        <button type="submit" id="sendBtn" class="send-button" title="إرسال الرسالة" aria-label="إرسال">
+                            <span>إرسال</span>
+                            <!-- أيقونة إرسال موجهة لليمين في وضع RTL -->
+                            <svg class="send-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="22" y1="2" x2="11" y2="13"></line>
+                                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                            </svg>
+                        </button>
+                    </div>
+                </form>
+                <div class="input-footer-note">
+                    <span>جامعة بوليتكنك فلسطين • الخليل، فلسطين • <a href="https://www.ppu.edu" target="_blank" rel="noopener">ppu.edu</a></span>
+                </div>
+            </footer>
+
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

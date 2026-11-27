@@ -1,0 +1,638 @@
+/* =========================================================
+   مساعد جامعة بوليتكنك فلسطين - Palestine Polytechnic University
+   تصميم عصري متجاوب باللغة العربية (RTL) بألوان الكحلي والأبيض
+   ========================================================= */
+
+:root {
+    /* باليتة الألوان الرسمية للجامعة */
+    --primary-navy: #0c2340;        /* كحلي داكن ملكي */
+    --primary-navy-dark: #071629;   /* كحلي عميق */
+    --primary-navy-light: #15325b;  /* كحلي متوسط */
+    --accent-blue: #1d4ed8;         /* أزرق حيوي */
+    --accent-blue-hover: #1e40af;   /* أزرق غامق للتحويم */
+    --accent-gold: #d97706;         /* لمسة ذهبية أكاديمية */
+    --accent-light-blue: #eff6ff;   /* أزرق فاتح مهدئ للخلفيات */
+    
+    /* ألوان المحايدة والأسطح */
+    --bg-page: #f0f4f8;             /* خلفية الصفحة العامة */
+    --card-bg: #ffffff;             /* بطاقة المحادثة */
+    --bot-bubble-bg: #f8fafc;       /* فقاعة البوت */
+    --bot-bubble-border: #e2e8f0;   /* إطار فقاعة البوت */
+    --user-bubble-bg: linear-gradient(135deg, #0c2340 0%, #1e3a8a 100%); /* فقاعة المستخدم */
+    
+    /* النصوص */
+    --text-primary: #0f172a;        /* نص رئيسي غامق */
+    --text-secondary: #475569;      /* نص ثانوي رمادي */
+    --text-muted: #64748b;          /* نص باهت للوقت والمعلومات */
+    --text-white: #ffffff;          /* نص أبيض */
+    
+    /* الحالات والتأثيرات */
+    --status-online: #10b981;       /* أخضر متصل */
+    --error-bg: #fef2f2;
+    --error-border: #fca5a5;
+    --error-text: #991b1b;
+
+    /* الظلال والانحناءات */
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 14px -2px rgba(12, 35, 64, 0.08);
+    --shadow-lg: 0 12px 30px -4px rgba(12, 35, 64, 0.14);
+    --shadow-bubble: 0 2px 6px rgba(12, 35, 64, 0.06);
+    --radius-sm: 8px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+    --radius-full: 9999px;
+
+    /* خطوط النظام */
+    --font-heading: 'Cairo', system-ui, -apple-system, sans-serif;
+    --font-body: 'Tajawal', 'Cairo', system-ui, -apple-system, sans-serif;
+}
+
+/* إعادة الضبط الأساسية */
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    height: 100%;
+    direction: rtl;
+    text-align: right;
+    font-family: var(--font-body);
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: radial-gradient(circle at top right, #e2e8f0 0%, #f0f4f8 50%, #e0e7ff 100%);
+    padding: 16px;
+}
+
+/* حاوية التطبيق */
+.chat-app-wrapper {
+    width: 100%;
+    max-width: 900px;
+    height: 92vh;
+    height: 92dvh;
+    display: flex;
+}
+
+/* بطاقة الشات الرئيسية */
+.chat-card {
+    width: 100%;
+    height: 100%;
+    background: var(--card-bg);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    position: relative;
+}
+
+/* =========================================================
+   رأس الصفحة (Header)
+   ========================================================= */
+.chat-header {
+    background: linear-gradient(135deg, var(--primary-navy-dark) 0%, var(--primary-navy) 60%, var(--primary-navy-light) 100%);
+    color: var(--text-white);
+    padding: 18px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 4px 12px rgba(12, 35, 64, 0.15);
+    z-index: 10;
+}
+
+.brand-info {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.logo-badge {
+    position: relative;
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+}
+
+.ppu-emblem {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+}
+
+.online-indicator {
+    position: absolute;
+    bottom: -2px;
+    left: -2px;
+    width: 13px;
+    height: 13px;
+    background-color: var(--status-online);
+    border: 2.5px solid var(--primary-navy);
+    border-radius: 50%;
+    box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
+}
+
+.header-titles .university-name {
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #ffffff;
+    letter-spacing: -0.2px;
+}
+
+.header-titles .assistant-tagline {
+    font-size: 0.82rem;
+    color: #cbd5e1;
+    margin-top: 2px;
+    font-weight: 400;
+}
+
+/* أزرار الرأس */
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    padding: 8px 14px;
+    border-radius: var(--radius-full);
+    font-size: 0.82rem;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.action-btn svg {
+    width: 16px;
+    height: 16px;
+}
+
+.action-btn:hover {
+    background: rgba(255, 255, 255, 0.22);
+    transform: translateY(-1px);
+}
+
+/* =========================================================
+   مساحة المحادثة والرسائل (Messages Area)
+   ========================================================= */
+.messages-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px;
+    background-color: #f8fafc;
+    background-image: radial-gradient(#e2e8f0 0.8px, transparent 0.8px);
+    background-size: 20px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    scroll-behavior: smooth;
+}
+
+/* سكرول بار مخصص أنيق */
+.messages-area::-webkit-scrollbar {
+    width: 6px;
+}
+.messages-area::-webkit-scrollbar-track {
+    background: transparent;
+}
+.messages-area::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 10px;
+}
+.messages-area::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+/* صف الرسالة */
+.message-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    max-width: 82%;
+    animation: fadeInUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* رسائل البوت (تبدأ من اليمين في RTL) */
+.bot-row {
+    align-self: flex-start;
+}
+
+/* رسائل المستخدم (تتجه إلى اليسار في RTL) */
+.user-row {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+}
+
+/* الأفاتار */
+.avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: var(--shadow-sm);
+}
+
+.bot-avatar {
+    background: var(--primary-navy);
+    color: #ffffff;
+    border: 2px solid #e2e8f0;
+}
+
+.bot-avatar svg {
+    width: 20px;
+    height: 20px;
+}
+
+.user-avatar {
+    background: #e0e7ff;
+    color: var(--primary-navy);
+    border: 2px solid #c7d2fe;
+}
+
+.user-avatar svg {
+    width: 20px;
+    height: 20px;
+}
+
+/* فقاعة الرسالة (Bubble) */
+.bubble {
+    padding: 14px 18px;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-bubble);
+    position: relative;
+    word-break: break-word;
+    line-height: 1.65;
+    font-size: 0.96rem;
+}
+
+/* تصميم فقاعة البوت */
+.bot-bubble {
+    background: var(--card-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--bot-bubble-border);
+    border-top-right-radius: 4px;
+}
+
+.bubble-header {
+    margin-bottom: 4px;
+}
+
+.sender-name {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--primary-navy);
+    font-family: var(--font-heading);
+}
+
+/* تصميم فقاعة المستخدم */
+.user-bubble {
+    background: var(--user-bubble-bg);
+    color: var(--text-white);
+    border-top-left-radius: 4px;
+}
+
+.user-bubble .sender-name {
+    color: #93c5fd;
+}
+
+.bubble-text {
+    white-space: pre-wrap;
+}
+
+.bubble-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 6px;
+}
+
+.timestamp {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+}
+
+.user-bubble .timestamp {
+    color: #cbd5e1;
+}
+
+/* =========================================================
+   الأسئلة المقترحة (Suggested Questions Chips)
+   ========================================================= */
+.suggested-questions-box {
+    margin: 8px 0 12px 0;
+    padding: 16px;
+    background: #ffffff;
+    border-radius: var(--radius-md);
+    border: 1px dashed #cbd5e1;
+    animation: fadeInUp 0.4s ease;
+}
+
+.suggestions-label {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--primary-navy);
+    margin-bottom: 12px;
+    font-family: var(--font-heading);
+}
+
+.suggestions-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.suggestion-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent-light-blue);
+    border: 1px solid #bfdbfe;
+    color: var(--primary-navy);
+    padding: 8px 14px;
+    border-radius: var(--radius-full);
+    font-size: 0.88rem;
+    font-family: var(--font-body);
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.chip-arrow {
+    font-size: 0.85rem;
+    color: var(--accent-blue);
+    transition: transform 0.2s ease;
+}
+
+.suggestion-chip:hover {
+    background: #dbeafe;
+    border-color: #93c5fd;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+}
+
+.suggestion-chip:hover .chip-arrow {
+    transform: translateX(-3px);
+}
+
+/* =========================================================
+   مؤشر التحميل والكتابة (Typing Indicator)
+   ========================================================= */
+.typing-bubble {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 18px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+}
+
+.typing-dots {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.typing-dots span {
+    width: 7px;
+    height: 7px;
+    background-color: var(--accent-blue);
+    border-radius: 50%;
+    animation: bounceDot 1.4s infinite ease-in-out both;
+}
+
+.typing-dots span:nth-child(1) { animation-delay: -0.32s; }
+.typing-dots span:nth-child(2) { animation-delay: -0.16s; }
+
+@keyframes bounceDot {
+    0%, 80%, 100% {
+        transform: scale(0.6);
+        opacity: 0.4;
+    }
+    40% {
+        transform: scale(1.1);
+        opacity: 1;
+    }
+}
+
+.typing-text {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+/* =========================================================
+   تنبيه الأخطاء (Error Alert)
+   ========================================================= */
+.error-alert {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 18px;
+    margin: 0 24px 10px 24px;
+    background-color: var(--error-bg);
+    border: 1px solid var(--error-border);
+    border-radius: var(--radius-sm);
+    color: var(--error-text);
+    font-size: 0.88rem;
+    animation: fadeInUp 0.25s ease;
+}
+
+.close-error-btn {
+    background: none;
+    border: none;
+    color: var(--error-text);
+    cursor: pointer;
+    font-size: 1rem;
+    padding: 0 4px;
+}
+
+/* =========================================================
+   شريط الإدخال والإرسال (Input Bar)
+   ========================================================= */
+.chat-input-bar {
+    padding: 16px 24px 12px 24px;
+    background: #ffffff;
+    border-top: 1px solid #e2e8f0;
+    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.03);
+}
+
+.input-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: var(--radius-full);
+    padding: 5px 6px 5px 16px;
+    transition: all 0.2s ease;
+}
+
+.input-container:focus-within {
+    border-color: var(--primary-navy);
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(12, 35, 64, 0.12);
+}
+
+.chat-input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 10px 4px;
+    font-size: 0.96rem;
+    font-family: var(--font-body);
+    color: var(--text-primary);
+    outline: none;
+}
+
+.chat-input::placeholder {
+    color: #94a3b8;
+}
+
+.send-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--primary-navy);
+    color: #ffffff;
+    border: none;
+    border-radius: var(--radius-full);
+    padding: 10px 20px;
+    font-size: 0.94rem;
+    font-weight: 700;
+    font-family: var(--font-heading);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+
+.send-icon {
+    width: 17px;
+    height: 17px;
+    /* عكس اتجاه الأيقونة ليتناسب مع الكتابة من اليمين لليسار */
+    transform: scaleX(-1);
+}
+
+.send-button:hover:not(:disabled) {
+    background: var(--primary-navy-light);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(12, 35, 64, 0.25);
+}
+
+.send-button:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+    opacity: 0.7;
+    transform: none;
+}
+
+.input-footer-note {
+    text-align: center;
+    margin-top: 10px;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+.input-footer-note a {
+    color: var(--accent-blue);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.input-footer-note a:hover {
+    text-decoration: underline;
+}
+
+/* =========================================================
+   التجاوبية للشاشات الصغيرة والهواتف (Responsive Mobile)
+   ========================================================= */
+@media (max-width: 768px) {
+    body {
+        padding: 0;
+    }
+
+    .chat-app-wrapper {
+        height: 100vh;
+        height: 100dvh;
+    }
+
+    .chat-card {
+        border-radius: 0;
+        border: none;
+    }
+
+    .chat-header {
+        padding: 14px 16px;
+    }
+
+    .university-name {
+        font-size: 1.05rem;
+    }
+
+    .assistant-tagline {
+        font-size: 0.74rem;
+    }
+
+    .action-btn .btn-text {
+        display: none; /* إخفاء النص في الشاشات الصغيرة وإبقاء الأيقونة */
+    }
+
+    .messages-area {
+        padding: 16px;
+        gap: 14px;
+    }
+
+    .message-row {
+        max-width: 92%;
+    }
+
+    .bubble {
+        padding: 11px 14px;
+        font-size: 0.92rem;
+    }
+
+    .chat-input-bar {
+        padding: 12px 14px 10px 14px;
+    }
+
+    .send-button span {
+        display: none; /* إبقاء الأيقونة فقط لتوفير المساحة */
+    }
+
+    .send-button {
+        padding: 10px 14px;
+    }
+}

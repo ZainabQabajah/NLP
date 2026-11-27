@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عبق للعطور | متجر العطور الفاخرة</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #faf7f2;
+            --surface-color: #ffffff;
+            --primary: #2b182d;
+            --primary-light: #442747;
+            --accent: #9d532b;
+            --accent-hover: #83431f;
+            --text-dark: #221c24;
+            --text-muted: #746c76;
+            --border-color: #eee5db;
+            --bot-bubble-bg: #f3eff5;
+            --chip-bg: #f5ece2;
+            --chip-text: #9d532b;
+            --shadow-sm: 0 2px 8px rgba(43, 24, 45, 0.05);
+            --shadow-md: 0 8px 24px rgba(43, 24, 45, 0.08);
+            --shadow-lg: 0 14px 40px rgba(43, 24, 45, 0.16);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Tajawal', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Header Navigation */
+        .navbar {
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            text-decoration: none;
+            color: var(--primary);
+            font-size: 1.6rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .brand-icon {
+            width: 32px;
+            height: 38px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.8rem;
+            align-items: center;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--text-dark);
+            font-size: 1.05rem;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+
+        .nav-link:hover {
+            color: var(--accent);
+        }
+
+        /* Hero Section */
+        .hero {
+            max-width: 1100px;
+            margin: 3.5rem auto 2.5rem;
+            padding: 0 1.5rem;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .hero-arch-graphic {
+            width: 170px;
+            height: 220px;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-title {
+            font-size: 2.3rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 0.8rem;
+            line-height: 1.3;
+        }
+
+        .hero-subtitle {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            max-width: 620px;
+            margin-bottom: 1.8rem;
+        }
+
+        .hero-btn {
+            background-color: var(--primary);
+            color: #ffffff;
+            border: none;
+            padding: 0.85rem 2.2rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 30px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            transition: all 0.25s ease;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .hero-btn:hover {
+            background-color: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        /* Products Grid */
+        .section-container {
+            max-width: 1200px;
+            margin: 2rem auto 5rem;
+            padding: 0 1.5rem;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--primary);
+            position: relative;
+            display: inline-block;
+            padding-bottom: 0.5rem;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 3px;
+            background-color: var(--accent);
+            border-radius: 2px;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.6rem;
+        }
+
+        .product-card {
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.6rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: all 0.25s ease;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+            border-color: #dfcfbd;
+        }
+
+        .product-badge-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.8rem;
+        }
+
+        .product-family {
+            background-color: var(--chip-bg);
+            color: var(--chip-text);
+            font-size: 0.82rem;
+            font-weight: 700;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+        }
+
+        .product-price {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .product-name {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 0.4rem;
+        }
+
+        .product-pitch {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+            line-height: 1.4;
+        }
+
+        .product-specs {
+            border-top: 1px dashed var(--border-color);
+            padding-top: 0.9rem;
+            margin-top: 0.5rem;
+            font-size: 0.86rem;
+            color: #554a57;
+        }
+
+        .spec-item {
+            margin-bottom: 0.35rem;
+        }
+
+        .spec-item strong {
+            color: var(--primary);
+        }
+
+        .ask-bot-btn {
+            margin-top: 1.1rem;
+            background-color: #faf5ef;
+            color: var(--accent);
+            border: 1px solid #ebd9c8;
+            padding: 0.6rem 1rem;
+            font-size: 0.92rem;
+            font-weight: 700;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .ask-bot-btn:hover {
+            background-color: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent);
+        }
+
+        /* Floating Chatbot Widget */
+        .chat-widget-launcher {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 62px;
+            height: 62px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: none;
+        }
+
+        .chat-widget-launcher:hover {
+            transform: scale(1.08);
+            background-color: var(--primary-light);
+        }
+
+        .chat-widget-launcher svg {
+            width: 30px;
+            height: 30px;
+            fill: currentColor;
+        }
+
+        .chat-window {
+            position: fixed;
+            bottom: 6.2rem;
+            right: 2rem;
+            width: 390px;
+            max-width: calc(100vw - 2.5rem);
+            height: 600px;
+            max-height: calc(100vh - 8rem);
+            background-color: #ffffff;
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 999;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .chat-window.hidden {
+            opacity: 0;
+            transform: translateY(20px);
+            pointer-events: none;
+        }
+
+        /* Chat Header */
+        .chat-header {
+            background-color: var(--primary);
+            color: #ffffff;
+            padding: 1rem 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chat-header-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .chat-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        .chat-header-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .chat-header-status {
+            font-size: 0.8rem;
+            color: #d8c7db;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #4ade80;
+            display: inline-block;
+        }
+
+        .chat-close-btn {
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.2rem 0.5rem;
+            line-height: 1;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+
+        .chat-close-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        /* Chat Body & Messages */
+        .chat-body {
+            flex: 1;
+            padding: 1.2rem;
+            overflow-y: auto;
+            background-color: #fdfaf8;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .message-row {
+            display: flex;
+            flex-direction: column;
+            max-width: 88%;
+        }
+
+        .message-row.user {
+            align-self: flex-start; /* in RTL, flex-start is on right */
+        }
+
+        .message-row.bot {
+            align-self: flex-end; /* in RTL, flex-end is on left */
+        }
+
+        .message-bubble {
+            padding: 0.85rem 1.1rem;
+            font-size: 0.94rem;
+            line-height: 1.5;
+            word-wrap: break-word;
+            white-space: pre-line;
+        }
+
+        .message-row.user .message-bubble {
+            background-color: var(--primary);
+            color: #ffffff;
+            border-radius: 18px 18px 4px 18px;
+            box-shadow: 0 2px 6px rgba(43, 24, 45, 0.12);
+        }
+
+        .message-row.bot .message-bubble {
+            background-color: var(--bot-bubble-bg);
+            color: var(--primary);
+            border-radius: 18px 18px 18px 4px;
+            border: 1px solid #e7dfe9;
+        }
+
+        .bot-meta {
+            font-size: 0.72rem;
+            color: #7b6a7e;
+            margin-top: 0.35rem;
+            padding: 0.15rem 0.4rem;
+            background: #ede7f0;
+            border-radius: 6px;
+            align-self: flex-start;
+            display: inline-block;
+        }
+
+        .bot-meta.fallback {
+            background-color: #fee2e2;
+            color: #b91c1c;
+        }
+
+        /* Chips Section */
+        .chips-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin-top: 0.5rem;
+        }
+
+        .chip-btn {
+            background-color: #f3ebdf;
+            color: var(--accent);
+            border: 1px solid #ebd8c6;
+            padding: 0.35rem 0.75rem;
+            border-radius: 16px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .chip-btn:hover {
+            background-color: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent);
+        }
+
+        /* Typing indicator */
+        .typing-indicator {
+            display: none;
+            align-self: flex-end;
+            background-color: var(--bot-bubble-bg);
+            padding: 0.6rem 1rem;
+            border-radius: 16px;
+            gap: 0.35rem;
+            align-items: center;
+        }
+
+        .typing-indicator.active {
+            display: flex;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background-color: #9c89a0;
+            border-radius: 50%;
+            animation: typingBounce 1.3s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typingBounce {
+            0%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-5px); }
+        }
+
+        /* Chat Input Bar */
+        .chat-footer {
+            padding: 0.85rem 1rem;
+            background-color: #ffffff;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 0.6rem;
+            align-items: center;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 22px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            outline: none;
+            background-color: #fdfaf8;
+            transition: border-color 0.2s;
+        }
+
+        .chat-input:focus {
+            border-color: var(--accent);
+            background-color: #ffffff;
+        }
+
+        .chat-send-btn {
+            background-color: var(--accent);
+            color: #ffffff;
+            border: none;
+            padding: 0.75rem 1.4rem;
+            font-size: 0.95rem;
+            font-weight: 700;
+            border-radius: 22px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .chat-send-btn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        /* Footer */
+        .site-footer {
+            background-color: #241326;
+            color: #c7bac9;
+            text-align: center;
+            padding: 2.5rem 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 0.95rem;
+        }
+
+        .site-footer p {
+            margin-bottom: 0.4rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .navbar {
+                padding: 0.8rem 1.2rem;
+            }
+            .hero-title {
+                font-size: 1.8rem;
+            }
+            .chat-window {
+                right: 0.8rem;
+                bottom: 5.5rem;
+                width: calc(100vw - 1.6rem);
+                height: 520px;
+            }
+            .chat-widget-launcher {
+                right: 1.2rem;
+                bottom: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header class="navbar">
+        <a href="/" class="nav-brand">
+            <!-- Brand emblem SVG: Perfume bottle arch -->
+            <svg class="brand-icon" viewBox="0 0 40 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M20 4C11.1634 4 4 11.1634 4 20V42C4 43.1046 4.89543 44 6 44H34C35.1046 44 36 43.1046 36 42V20C36 11.1634 28.8366 4 20 4Z" stroke="#2b182d" stroke-width="3"/>
+                <path d="M20 16C20 16 13 24 13 29C13 32.866 16.134 36 20 36C23.866 36 27 32.866 27 29C27 24 20 16 20 16Z" fill="#9d532b"/>
+                <circle cx="18" cy="30" r="1.5" fill="#ffffff" opacity="0.8"/>
+            </svg>
+            <span>عبق</span>
+        </a>
+        <nav class="nav-links">
+            <a href="#collection" class="nav-link">المجموعة</a>
+            <a href="javascript:void(0)" class="nav-link" onclick="openChat()">تحدث معنا</a>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <main>
+        <section class="hero">
+            <!-- Arch with perfume droplet and aroma steam lines (from professor's interface) -->
+            <svg class="hero-arch-graphic" viewBox="0 0 160 210" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Arch outline -->
+                <path d="M80 30C41.34 30 10 61.34 10 100V180H150V100C150 61.34 118.66 30 80 30Z" stroke="#2b182d" stroke-width="6" stroke-linecap="round"/>
+                <!-- Bottom arch stand -->
+                <path d="M25 180H135" stroke="#2b182d" stroke-width="6" stroke-linecap="round"/>
+                <!-- Fragrance steam lines rising from the drop -->
+                <path d="M72 105C66 90 76 75 70 60" stroke="#a3829b" stroke-width="3.5" stroke-linecap="round"/>
+                <path d="M80 100C80 85 85 70 80 50" stroke="#a3829b" stroke-width="4" stroke-linecap="round"/>
+                <path d="M88 105C94 90 84 75 90 60" stroke="#a3829b" stroke-width="3.5" stroke-linecap="round"/>
+                <!-- Golden perfume drop -->
+                <path d="M80 115C80 115 62 135 62 148C62 157.941 70.059 166 80 166C89.941 166 98 157.941 98 148C98 135 80 115 80 115Z" fill="#b06d3b"/>
+                <circle cx="74" cy="150" r="3" fill="#ffffff" opacity="0.6"/>
+            </svg>
+
+            <h1 class="hero-title">عطور تروي قصتك</h1>
+            <p class="hero-subtitle">تركيز ماء العطر، تُعبأ يدوياً بنفحات خشب الصندل، والياسمين والعود الطبيعي. أصالة المكونات تدوم معك طوال اليوم.</p>
+            <button class="hero-btn" onclick="openChat()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>
+                </svg>
+                <span>تحدث مع مساعد عبق</span>
+            </button>
+        </section>
+
+        <!-- Perfume Collection -->
+        <section id="collection" class="section-container">
+            <div class="section-header">
+                <h2 class="section-title">المجموعة العطرية</h2>
+            </div>
+            <div class="products-grid">
+                {% for key, p in perfumes.items() %}
+                <div class="product-card">
+                    <div>
+                        <div class="product-badge-row">
+                            <span class="product-family">{{ p.family }}</span>
+                            <span class="product-price">{{ p.price }} ₪</span>
+                        </div>
+                        <h3 class="product-name">{{ p.name }}</h3>
+                        <p class="product-pitch">{{ p.pitch }}</p>
+                    </div>
+                    <div>
+                        <div class="product-specs">
+                            <div class="spec-item"><strong>قمة العطر:</strong> {{ p.top }}</div>
+                            <div class="spec-item"><strong>قلب العطر:</strong> {{ p.heart }}</div>
+                            <div class="spec-item"><strong>القاعدة:</strong> {{ p.base }}</div>
+                            <div class="spec-item"><strong>الثبات:</strong> {{ p.wear }}</div>
+                        </div>
+                        <button class="ask-bot-btn" onclick="askAboutPerfume('{{ p.name }}')">
+                            استفسر عن {{ p.name }}
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+
+    <!-- Floating Chatbot Widget -->
+    <button id="chatLauncher" class="chat-widget-launcher" onclick="toggleChat()" title="مساعد عبق">
+        <svg viewBox="0 0 24 24">
+            <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/>
+        </svg>
+    </button>
+
+    <div id="chatWindow" class="chat-window hidden">
+        <!-- Chat Header -->
+        <div class="chat-header">
+            <div class="chat-header-info">
+                <div class="chat-avatar">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff">
+                        <path d="M12 2C8.69 2 6 4.69 6 8v10c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V8c0-3.31-2.69-6-6-6zm0 4c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2z"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="chat-header-title">مساعد عبق</div>
+                    <div class="chat-header-status">
+                        <span class="status-dot"></span>
+                        <span>متصل الآن</span>
+                    </div>
+                </div>
+            </div>
+            <button class="chat-close-btn" onclick="toggleChat()" title="إغلاق">&times;</button>
+        </div>
+
+        <!-- Chat Body -->
+        <div id="chatBody" class="chat-body">
+            <!-- Initial Greeting -->
+            <div class="message-row bot">
+                <div class="message-bubble">
+                    أهلاً بك في متجر عبق للعطور! 🌸
+                    أنا مساعدك الذكي، أستطيع مساعدتك في:
+                    • تتبع حالة طلبيتك واستعلام الشحن
+                    • اقتراح العطر المناسب لذوقك
+                    • معلومات الأسعار ومكونات العطور
+                    • سياسة الإرجاع ومشاكل الدفع والشكاوى
+                    كيف يمكنني خدمتك اليوم؟
+                </div>
+                <div class="bot-meta">النية: تحية · الثقة 100%</div>
+                <!-- Suggested Quick Chips -->
+                <div class="chips-container">
+                    <button class="chip-btn" onclick="sendQuickMessage('وين طلبي؟')">وين طلبي؟</button>
+                    <button class="chip-btn" onclick="sendQuickMessage('شو بتنصحني بعطر حلو؟')">اقتراح عطر</button>
+                    <button class="chip-btn" onclick="sendQuickMessage('التوصيل مجاني؟')">التوصيل والأسعار</button>
+                    <button class="chip-btn" onclick="sendQuickMessage('كم سعر عطر الياسمين؟')">سعر نسمة ياسمين</button>
+                </div>
+            </div>
+
+            <!-- Typing indicator -->
+            <div id="typingIndicator" class="typing-indicator">
+                <span class="typing-dot"></span>
+                <span class="typing-dot"></span>
+                <span class="typing-dot"></span>
+            </div>
+        </div>
+
+        <!-- Chat Footer Input -->
+        <form class="chat-footer" onsubmit="handleChatSubmit(event)">
+            <input type="text" id="chatInput" class="chat-input" placeholder="اكتب رسالتك..." autocomplete="off">
+            <button type="submit" class="chat-send-btn">إرسال</button>
+        </form>
+    </div>
+
+    <!-- Site Footer -->
+    <footer class="site-footer">
+        <p><strong>متجر عبق للعطور (Abq Perfumes)</strong></p>
+        <p>مشروع مساق معالجة اللغات الطبيعية (NLP) - Assignment #8</p>
+        <p dir="ltr" style="font-size: 0.85rem; opacity: 0.7; margin-top: 0.5rem;">Powered by Flask &amp; Scikit-learn MultinomialNB (Char-WB N-grams)</p>
+    </footer>
+
+    <script>
+        const chatWindow = document.getElementById('chatWindow');
+        const chatBody = document.getElementById('chatBody');
+        const chatInput = document.getElementById('chatInput');
+        const typingIndicator = document.getElementById('typingIndicator');
+
+        function toggleChat() {
+            chatWindow.classList.toggle('hidden');
+            if (!chatWindow.classList.contains('hidden')) {
+                chatInput.focus();
+                scrollToBottom();
+            }
+        }
+
+        function openChat() {
+            chatWindow.classList.remove('hidden');
+            chatInput.focus();
+            scrollToBottom();
+        }
+
+        function scrollToBottom() {
+            setTimeout(() => {
+                chatBody.scrollTop = chatBody.scrollHeight;
+            }, 60);
+        }
+
+        function sendQuickMessage(text) {
+            chatInput.value = text;
+            handleChatSubmit(new Event('submit'));
+        }
+
+        function askAboutPerfume(perfumeName) {
+            openChat();
+            chatInput.value = `كم سعر عطر ${perfumeName}؟ وما هي مكوناته؟`;
+            handleChatSubmit(new Event('submit'));
+        }
+
+        async function handleChatSubmit(e) {
+            if (e) e.preventDefault();
+            const message = chatInput.value.trim();
+            if (!message) return;
+
+            // Render user bubble
+            appendUserMessage(message);
+            chatInput.value = '';
+            scrollToBottom();
+
+            // Show typing indicator
+            typingIndicator.classList.add('active');
+            scrollToBottom();
+
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: message })
+                });
+
+                const data = await response.json();
+                typingIndicator.classList.remove('active');
+
+                // Render bot reply with metadata
+                appendBotMessage(data);
+                scrollToBottom();
+
+            } catch (err) {
+                typingIndicator.classList.remove('active');
+                appendBotMessage({
+                    reply: 'عذراً، حدث خطأ أثناء الاتصال بالخادم. يرجى المحاولة مرة أخرى.',
+                    intent_ar: 'خطأ',
+                    confidence_pct: 0,
+                    is_fallback: true
+                });
+                scrollToBottom();
+            }
+        }
+
+        function appendUserMessage(text) {
+            const row = document.createElement('div');
+            row.className = 'message-row user';
+            row.innerHTML = `<div class="message-bubble">${escapeHtml(text)}</div>`;
+            chatBody.insertBefore(row, typingIndicator);
+        }
+
+        function appendBotMessage(data) {
+            const row = document.createElement('div');
+            row.className = 'message-row bot';
+
+            let metaText = `النية: ${data.intent_ar || data.intent} · الثقة ${data.confidence_pct}%`;
+            if (data.next_intent_ar && data.next_confidence_pct !== undefined) {
+                metaText += ` · التالي: ${data.next_intent_ar} ${data.next_confidence_pct}%`;
+            }
+            if (data.is_fallback) {
+                metaText += ` (رد احتياطي)`;
+            }
+
+            let chipsHtml = '';
+            if (data.chips && data.chips.length > 0) {
+                chipsHtml = `<div class="chips-container">` +
+                    data.chips.map(chip => `<button class="chip-btn" onclick="sendQuickMessage('${chip}')">${chip}</button>`).join('') +
+                    `</div>`;
+            }
+
+            row.innerHTML = `
+                <div class="message-bubble">${escapeHtml(data.reply)}</div>
+                <div class="bot-meta ${data.is_fallback ? 'fallback' : ''}">${metaText}</div>
+                ${chipsHtml}
+            `;
+
+            chatBody.insertBefore(row, typingIndicator);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.innerText = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>أثير للاتصالات | مساعد أثير الذكي</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+    <!-- Main Brand Showcase -->
+    <main class="brand-page">
+        <div class="brand-hero">
+            <div class="brand-badge">
+                <svg class="signal-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 28C23 17 41 17 52 28" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
+                    <path d="M19 36C26.5 28.5 37.5 28.5 45 36" stroke="#22b8cf" stroke-width="4.5" stroke-linecap="round"/>
+                    <path d="M26 44C29.5 40.5 34.5 40.5 38 44" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
+                    <circle cx="32" cy="51" r="3" fill="#d4a73c"/>
+                    <circle cx="24" cy="53" r="2.2" fill="#d4a73c"/>
+                    <circle cx="40" cy="53" r="2.2" fill="#d4a73c"/>
+                </svg>
+            </div>
+            <div class="brand-text">
+                <h1>أثير</h1>
+                <p class="brand-sub-ar">للاتصالات</p>
+                <div class="brand-divider"></div>
+                <p class="brand-sub-en">ATHEER TELECOM</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Chatbot Panel on the Left Side -->
+    <section class="chat-widget" aria-label="مساعد أثير الذكي">
+        <!-- Header -->
+        <header class="chat-header">
+            <div class="header-right">
+                <div class="header-logo">
+                    <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M14 29C24 19 40 19 50 29" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+                        <path d="M21 37C27.5 30.5 36.5 30.5 43 37" stroke="#22b8cf" stroke-width="5" stroke-linecap="round"/>
+                        <circle cx="32" cy="48" r="3.5" fill="#d4a73c"/>
+                    </svg>
+                </div>
+                <div class="header-titles">
+                    <h2>مساعد أثير الذكي</h2>
+                    <span id="status-text" class="status-text">الحالة: جمع المعلومات</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button id="reset-btn" class="icon-btn" title="بدء محادثة جديدة" type="button">↻</button>
+            </div>
+        </header>
+
+        <!-- Collected Customer Info Chips -->
+        <div id="info-chips" class="info-chips">
+            <span class="chip" id="chip-Age">العمر: —</span>
+            <span class="chip" id="chip-Monthly_Income">الدخل الشهري: —</span>
+            <span class="chip" id="chip-Years_With_Company">سنوات التعامل: —</span>
+            <span class="chip" id="chip-Num_Products">عدد المنتجات: —</span>
+            <span class="chip" id="chip-Credit_Score">التصنيف الائتماني: —</span>
+            <span class="chip" id="chip-Support_Calls">مكالمات الدعم: —</span>
+        </div>
+
+        <!-- Chat Messages Area -->
+        <div id="chat-messages" class="chat-messages"></div>
+
+        <!-- Quick Suggestion Buttons -->
+        <div id="quick-replies" class="quick-replies"></div>
+
+        <!-- Input Bar -->
+        <form id="chat-form" class="chat-input-bar">
+            <input
+                id="user-input"
+                type="text"
+                placeholder="اكتب إجابتك هنا..."
+                autocomplete="off"
+                required
+            />
+            <button type="submit" class="send-btn" title="إرسال">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M22 2L11 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </button>
+        </form>
+    </section>
+
+    <script>
+        // Conversation state and context stored in the browser (Chapter 7 stateless pattern)
+        let currentState = "START";
+        let currentContext = {};
+
+        const messagesBox = document.getElementById("chat-messages");
+        const chatForm = document.getElementById("chat-form");
+        const userInput = document.getElementById("user-input");
+        const statusText = document.getElementById("status-text");
+        const quickReplies = document.getElementById("quick-replies");
+        const resetBtn = document.getElementById("reset-btn");
+
+        function addMessage(sender, text) {
+            const row = document.createElement("div");
+            row.className = sender === "bot" ? "msg-row bot-row" : "msg-row user-row";
+
+            if (sender === "bot") {
+                const avatar = document.createElement("div");
+                avatar.className = "bot-avatar";
+                avatar.textContent = "أ";
+                row.appendChild(avatar);
+            }
+
+            const bubble = document.createElement("div");
+            bubble.className = sender === "bot" ? "bubble bot-bubble" : "bubble user-bubble";
+            bubble.textContent = text;
+            row.appendChild(bubble);
+
+            messagesBox.appendChild(row);
+            messagesBox.scrollTop = messagesBox.scrollHeight;
+        }
+
+        function addPredictionCard(result) {
+            const isLeave = result.prediction === 1;
+            const card = document.createElement("div");
+            card.className = isLeave ? "prediction-card leave-card" : "prediction-card stay-card";
+
+            const reasonsHtml = result.reasons
+                .map((r) => `<li>${r}</li>`)
+                .join("");
+
+            card.innerHTML = `
+                <div class="pred-label">نتيجة التنبؤ</div>
+                <div class="pred-title">${result.arabic_label}</div>
+                <div class="pred-en">${result.english_label}</div>
+                <div class="prob-bar-bg">
+                    <div class="prob-bar-fill" style="width: ${result.leave_probability}%"></div>
+                </div>
+                <div class="prob-text">احتمال المغادرة: ${result.leave_probability}%</div>
+                <div class="reasons-title">أهم الأسباب:</div>
+                <ul class="reasons-list">${reasonsHtml}</ul>
+            `;
+
+            messagesBox.appendChild(card);
+            messagesBox.scrollTop = messagesBox.scrollHeight;
+        }
+
+        function updateChips(context) {
+            const labels = {
+                Age: "العمر",
+                Monthly_Income: "الدخل الشهري",
+                Years_With_Company: "سنوات التعامل",
+                Num_Products: "عدد المنتجات",
+                Credit_Score: "التصنيف الائتماني",
+                Support_Calls: "مكالمات الدعم",
+            };
+
+            for (const key in labels) {
+                const chip = document.getElementById("chip-" + key);
+                if (context[key] !== undefined) {
+                    const val = key === "Monthly_Income"
+                        ? Number(context[key]).toLocaleString()
+                        : context[key];
+                    chip.textContent = `${labels[key]}: ${val}`;
+                    chip.classList.add("chip-filled");
+                } else {
+                    chip.textContent = `${labels[key]}: —`;
+                    chip.classList.remove("chip-filled");
+                }
+            }
+        }
+
+        function updateStatusAndQuickReplies(state) {
+            quickReplies.innerHTML = "";
+
+            if (state === "CONFIRM") {
+                statusText.textContent = "الحالة: مراجعة البيانات";
+                addQuickButton("نعم");
+                addQuickButton("لا");
+            } else if (state === "DONE") {
+                statusText.textContent = "الحالة: القرار";
+                addQuickButton("نعم");
+                addQuickButton("لا");
+            } else {
+                statusText.textContent = "الحالة: جمع المعلومات";
+            }
+        }
+
+        function addQuickButton(label) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "quick-btn";
+            btn.textContent = label;
+            btn.addEventListener("click", () => sendMessage(label));
+            quickReplies.appendChild(btn);
+        }
+
+        async function sendMessage(text, showUserBubble = true) {
+            if (showUserBubble && text.trim() !== "") {
+                addMessage("user", text);
+            }
+
+            const response = await fetch("/converse", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    state: currentState,
+                    context: currentContext,
+                    message: text,
+                }),
+            });
+
+            const data = await response.json();
+            currentState = data.state;
+            currentContext = data.context;
+
+            updateChips(currentContext);
+            addMessage("bot", data.reply);
+
+            if (data.result) {
+                addPredictionCard(data.result);
+                addMessage("bot", "هل تود فحص عميل آخر؟ (نعم / لا)");
+            }
+
+            updateStatusAndQuickReplies(currentState);
+        }
+
+        chatForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const text = userInput.value.trim();
+            if (!text) return;
+            userInput.value = "";
+            sendMessage(text);
+        });
+
+        resetBtn.addEventListener("click", () => {
+            currentState = "START";
+            currentContext = {};
+            messagesBox.innerHTML = "";
+            updateChips(currentContext);
+            sendMessage("", false);
+        });
+
+        // Start the conversation automatically on page load
+        sendMessage("", false);
+    </script>
+</body>
+</html>
