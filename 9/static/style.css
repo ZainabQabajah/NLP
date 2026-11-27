@@ -312,6 +312,60 @@ body {
     line-height: 1.6;
 }
 
+/* Feature Weights Table */
+.weights-section {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed rgba(0, 0, 0, 0.15);
+    text-align: right;
+}
+
+.weights-title {
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.weights-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+    background-color: rgba(255, 255, 255, 0.78);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.weights-table th,
+.weights-table td {
+    padding: 5px 6px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    text-align: right;
+}
+
+.weights-table th {
+    background-color: rgba(12, 59, 82, 0.08);
+    font-weight: 700;
+}
+
+.fw-en {
+    font-size: 10px;
+    opacity: 0.75;
+}
+
+.fw-val {
+    direction: ltr;
+    text-align: center;
+    font-family: Consolas, monospace;
+    font-weight: 700;
+}
+
+.weights-note {
+    margin-top: 6px;
+    font-size: 10.5px;
+    line-height: 1.5;
+    opacity: 0.85;
+}
+
 /* Quick Reply Pills */
 .quick-replies {
     display: flex;

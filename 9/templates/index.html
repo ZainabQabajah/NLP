@@ -126,6 +126,16 @@
                 .map((r) => `<li>${r}</li>`)
                 .join("");
 
+            const weightsRows = (result.feature_weights || [])
+                .map((fw) => `
+                    <tr>
+                        <td>${fw.name_ar} <span class="fw-en">(${fw.name_en})</span></td>
+                        <td class="fw-val">${fw.weight}</td>
+                        <td>${fw.meaning}</td>
+                    </tr>
+                `)
+                .join("");
+
             card.innerHTML = `
                 <div class="pred-label">نتيجة التنبؤ</div>
                 <div class="pred-title">${result.arabic_label}</div>
@@ -134,8 +144,25 @@
                     <div class="prob-bar-fill" style="width: ${result.leave_probability}%"></div>
                 </div>
                 <div class="prob-text">احتمال المغادرة: ${result.leave_probability}%</div>
-                <div class="reasons-title">أهم الأسباب:</div>
+                <div class="reasons-title">مؤشرات عامة (قواعد بسيطة):</div>
                 <ul class="reasons-list">${reasonsHtml}</ul>
+                <div class="weights-section">
+                    <div class="weights-title">أوزان الميزات في النموذج (classifier.coef_[0]):</div>
+                    <table class="weights-table">
+                        <thead>
+                            <tr>
+                                <th>الميزة</th>
+                                <th>الوزن</th>
+                                <th>التأثير</th>
+                            </tr>
+                        </thead>
+                        <tbody>${weightsRows}</tbody>
+                    </table>
+                    <p class="weights-note">
+                        الوزن الموجب يزيد الميل نحو المغادرة، والوزن السالب يزيد الميل نحو الاستمرار.
+                        القيمة المطلقة تشير للتأثير النسبي مع مراعاة اختلاف مقياس الأرقام بين الميزات.
+                    </p>
+                </div>
             `;
 
             messagesBox.appendChild(card);

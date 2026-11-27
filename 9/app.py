@@ -69,14 +69,48 @@ y_train = churn
 classifier = LogisticRegression(max_iter=1000)
 classifier.fit(X_train, y_train)
 
+# Extract learned feature weights from the trained model (Chapter 9, Code 9.4)
+weights = classifier.coef_[0]
+feature_info = [
+    ("Age", "العمر"),
+    ("Monthly_Income", "الدخل الشهري"),
+    ("Years_With_Company", "سنوات التعامل مع الشركة"),
+    ("Num_Products", "عدد المنتجات"),
+    ("Credit_Score", "التصنيف الائتماني"),
+    ("Support_Calls", "عدد مكالمات الدعم"),
+]
+
+
+def get_feature_weights():
+    """Return actual feature weights extracted from classifier.coef_[0]."""
+    feature_weights = []
+    for (eng_name, ar_name), weight in zip(feature_info, weights):
+        w_val = round(float(weight), 4)
+        if w_val == 0:
+            w_val = 0.0
+        if w_val > 0:
+            meaning = "يميل نحو المغادرة (Leave)"
+        elif w_val < 0:
+            meaning = "يميل نحو الاستمرار (Stay)"
+        else:
+            meaning = "تأثير محايد (قريب من الصفر)"
+        feature_weights.append({
+            "name_en": eng_name,
+            "name_ar": ar_name,
+            "weight": w_val,
+            "meaning": meaning,
+        })
+    return feature_weights
+
 
 # ==========================================
 # 2. Helper Functions (Chapters 2, 7, and 9)
 # ==========================================
 
 def extract_number(message):
-    """Extract the first number from a user message using regex."""
-    match = re.search(r"\d+(?:\.\d+)?", message)
+    """Extract the first number (including negative numbers or commas) from a message."""
+    cleaned = message.replace(",", "")
+    match = re.search(r"-?\d+(?:\.\d+)?", cleaned)
     if match:
         return float(match.group(0))
     return None
@@ -103,32 +137,32 @@ def build_summary(context):
     )
 
 
-def get_key_reasons(context, prediction):
-    """Return simple Arabic reasons based on the customer's values."""
-    reasons = []
+def get_rule_based_indicators(context, prediction):
+    """Return simple rule-based Arabic indicators for display (separate from the ML model)."""
+    indicators = []
     if prediction == 1:
         if context["Credit_Score"] < 550:
-            reasons.append("انخفاض التصنيف الائتماني")
+            indicators.append("انخفاض التصنيف الائتماني")
         if context["Support_Calls"] >= 4:
-            reasons.append("ارتفاع عدد مكالمات الدعم")
+            indicators.append("ارتفاع عدد مكالمات الدعم")
         if context["Years_With_Company"] <= 2:
-            reasons.append("قِصر مدة التعامل مع الشركة")
+            indicators.append("قِصر مدة التعامل مع الشركة")
         if context["Num_Products"] <= 1:
-            reasons.append("امتلاك منتج واحد فقط")
-        if not reasons:
-            reasons.append("مؤشرات السلوك العام تميل إلى المغادرة")
+            indicators.append("امتلاك منتج واحد فقط")
+        if not indicators:
+            indicators.append("توجد مؤشرات عامة تستدعي المتابعة")
     else:
         if context["Credit_Score"] >= 650:
-            reasons.append("ارتفاع التصنيف الائتماني")
+            indicators.append("ارتفاع التصنيف الائتماني")
         if context["Support_Calls"] <= 2:
-            reasons.append("انخفاض عدد مكالمات الدعم")
+            indicators.append("انخفاض عدد مكالمات الدعم")
         if context["Years_With_Company"] >= 4:
-            reasons.append("طول مدة التعامل مع الشركة")
+            indicators.append("طول مدة التعامل مع الشركة")
         if context["Num_Products"] >= 2:
-            reasons.append("استخدام عدة منتجات من الشركة")
-        if not reasons:
-            reasons.append("مؤشرات الاستقرار العام تميل إلى البقاء")
-    return reasons[:3]
+            indicators.append("استخدام عدة منتجات من الشركة")
+        if not indicators:
+            indicators.append("توجد مؤشرات عامة مستقرة")
+    return indicators[:3]
 
 
 def predict_churn(context):
@@ -142,7 +176,7 @@ def predict_churn(context):
         context["Support_Calls"],
     )]
 
-    # Predict class (0 = Stay, 1 = Leave) and probability of Leave
+    # Predict class (0 = Stay, 1 = Leave) and probability of Leave from the model
     prediction = int(classifier.predict(features)[0])
     leave_proba = float(classifier.predict_proba(features)[0][1])
 
@@ -158,7 +192,8 @@ def predict_churn(context):
         "arabic_label": arabic_label,
         "english_label": english_label,
         "leave_probability": round(leave_proba * 100, 1),
-        "reasons": get_key_reasons(context, prediction),
+        "reasons": get_rule_based_indicators(context, prediction),
+        "feature_weights": get_feature_weights(),
     }
 
 
@@ -166,34 +201,40 @@ def try_update_field(message, context):
     """Allow the user to edit one field directly in the CONFIRM state."""
     num = extract_number(message)
     if num is None:
-        return None
+        return None, None
 
     if "عمر" in message or "العمر" in message:
         if validate_range(num, 15, 100):
             context["Age"] = int(num)
-            return "العمر"
+            return "العمر", None
+        return None, "يرجى إدخال عمر صحيح بين 15 و 100 (مثلاً: العمر 35)."
     elif "دخل" in message or "الدخل" in message:
         if validate_range(num, 0, 1000000):
             context["Monthly_Income"] = int(num)
-            return "الدخل الشهري"
+            return "الدخل الشهري", None
+        return None, "يرجى إدخال دخل شهري صحيح (0 أو أكثر، مثلاً: الدخل 4,000)."
     elif "سنوات" in message or "سنة" in message:
         if validate_range(num, 0, 80):
             context["Years_With_Company"] = int(num)
-            return "سنوات التعامل مع الشركة"
+            return "سنوات التعامل مع الشركة", None
+        return None, "يرجى إدخال عدد سنوات صحيح بين 0 و 80 (مثلاً: سنوات 4)."
     elif "منتج" in message or "المنتجات" in message:
         if validate_range(num, 1, 20):
             context["Num_Products"] = int(num)
-            return "عدد المنتجات"
+            return "عدد المنتجات", None
+        return None, "يرجى إدخال عدد منتجات صحيح بين 1 و 20 (مثلاً: المنتجات 2)."
     elif "ائتمان" in message or "تصنيف" in message:
         if validate_range(num, 300, 850):
             context["Credit_Score"] = int(num)
-            return "التصنيف الائتماني"
+            return "التصنيف الائتماني", None
+        return None, "يرجى إدخال تصنيف ائتماني صحيح بين 300 و 850 (مثلاً: التصنيف 650)."
     elif "دعم" in message or "مكالمات" in message:
         if validate_range(num, 0, 100):
             context["Support_Calls"] = int(num)
-            return "عدد مكالمات الدعم"
+            return "عدد مكالمات الدعم", None
+        return None, "يرجى إدخال عدد مكالمات دعم صحيح بين 0 و 100 (مثلاً: الدعم 3)."
 
-    return None
+    return None, None
 
 
 # ==========================================
@@ -213,42 +254,42 @@ def next_state(state, message, context):
     if state == "ASK_AGE":
         val = extract_number(text)
         if not validate_range(val, 15, 100):
-            return "ASK_AGE", "يرجى إدخال عمر صحيح (مثلاً: 30).", None
+            return "ASK_AGE", "قيمة غير صالحة: يرجى إدخال عمر صحيح بين 15 و 100 (مثلاً: 30).", None
         context["Age"] = int(val)
         return "ASK_INCOME", "ما هو الدخل الشهري؟", None
 
     if state == "ASK_INCOME":
         val = extract_number(text)
         if not validate_range(val, 0, 1000000):
-            return "ASK_INCOME", "يرجى إدخال قيمة صحيحة للدخل الشهري (مثلاً: 4000).", None
+            return "ASK_INCOME", "قيمة غير صالحة: يرجى إدخال دخل شهري صحيح غير سالب (مثلاً: 4000 أو 4,000).", None
         context["Monthly_Income"] = int(val)
         return "ASK_YEARS", "كم عدد سنوات التعامل مع الشركة؟", None
 
     if state == "ASK_YEARS":
         val = extract_number(text)
         if not validate_range(val, 0, 80):
-            return "ASK_YEARS", "يرجى إدخال عدد سنوات صحيح (مثلاً: 4).", None
+            return "ASK_YEARS", "قيمة غير صالحة: يرجى إدخال عدد سنوات صحيح بين 0 و 80 (مثلاً: 4).", None
         context["Years_With_Company"] = int(val)
         return "ASK_PRODUCTS", "ما هو عدد المنتجات التي يستخدمها العميل؟", None
 
     if state == "ASK_PRODUCTS":
         val = extract_number(text)
         if not validate_range(val, 1, 20):
-            return "ASK_PRODUCTS", "يرجى إدخال عدد منتجات صحيح (1 على الأقل).", None
+            return "ASK_PRODUCTS", "قيمة غير صالحة: يرجى إدخال عدد منتجات صحيح بين 1 و 20 (مثلاً: 2).", None
         context["Num_Products"] = int(val)
         return "ASK_CREDIT", "ما هو التصنيف الائتماني للعميل (من 300 إلى 850)؟", None
 
     if state == "ASK_CREDIT":
         val = extract_number(text)
         if not validate_range(val, 300, 850):
-            return "ASK_CREDIT", "يرجى إدخال تصنيف ائتماني صحيح بين 300 و 850 (مثلاً: 650).", None
+            return "ASK_CREDIT", "قيمة غير صالحة: يرجى إدخال تصنيف ائتماني صحيح بين 300 و 850 (مثلاً: 650).", None
         context["Credit_Score"] = int(val)
         return "ASK_CALLS", "كم عدد مكالمات الدعم الفني؟", None
 
     if state == "ASK_CALLS":
         val = extract_number(text)
         if not validate_range(val, 0, 100):
-            return "ASK_CALLS", "يرجى إدخال عدد مكالمات دعم صحيح (0 أو أكثر).", None
+            return "ASK_CALLS", "قيمة غير صالحة: يرجى إدخال عدد مكالمات دعم صحيح بين 0 و 100 (مثلاً: 5).", None
         context["Support_Calls"] = int(val)
         return "CONFIRM", build_summary(context), None
 
@@ -261,7 +302,9 @@ def next_state(state, message, context):
             context.clear()
             return "ASK_AGE", "حسناً، لنبدأ من جديد.\n\nما هو عمر العميل؟", None
 
-        updated = try_update_field(text, context)
+        updated, error_msg = try_update_field(text, context)
+        if error_msg:
+            return "CONFIRM", error_msg, None
         if updated:
             return "CONFIRM", f"تم تحديث ({updated}).\n\n" + build_summary(context), None
 
