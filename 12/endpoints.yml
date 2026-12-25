@@ -1,0 +1,3 @@
+# Where Rasa finds our custom actions (started with: rasa run actions)
+action_endpoint:
+  url: "http://127.0.0.1:5055/webhook"

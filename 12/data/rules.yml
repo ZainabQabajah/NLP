@@ -1,0 +1,53 @@
+# When this intent arrives, always do this action
+version: "3.1"
+
+rules:
+  - rule: Greet the user
+    steps:
+      - intent: greet
+      - action: utter_greet
+
+  - rule: Say goodbye
+    steps:
+      - intent: goodbye
+      - action: utter_goodbye
+
+  - rule: Answer a thank you
+    steps:
+      - intent: thank
+      - action: utter_thank
+
+  - rule: Explain registration
+    steps:
+      - intent: ask_registration
+      - action: utter_registration
+
+  - rule: List the majors
+    steps:
+      - intent: ask_majors
+      - action: action_list_majors
+
+  - rule: Look up the fees of a major
+    steps:
+      - intent: ask_fees
+      - action: action_major_info
+
+  - rule: Look up the admission average of a major
+    steps:
+      - intent: ask_admission
+      - action: action_major_info
+
+  - rule: The user only names a major
+    steps:
+      - intent: give_major
+      - action: action_major_info
+
+  - rule: The question is not about the university
+    steps:
+      - intent: out_of_scope
+      - action: utter_default
+
+  - rule: The bot is not confident
+    steps:
+      - intent: nlu_fallback
+      - action: utter_default
