@@ -25,8 +25,12 @@
   .word small { display: block; font: 13px/1 Almarai, sans-serif; color: var(--tile); }
   .word.weak small { color: var(--gold); font-weight: 700; }
   .plain { font-size: 19px; }
+  .break { flex-basis: 100%; }
   .source { flex-basis: 100%; margin-top: 8px; font-size: 16px; color: var(--cobalt); }
   .note { flex-basis: 100%; font-size: 15px; color: var(--gold); }
+  .compare { margin-top: 12px; font-size: 15px; }
+  .qwen { flex-basis: 100%; margin-top: 12px; padding-inline-start: 14px; border-inline-start: 4px solid var(--gold); }
+  .qwen .note { margin-top: 4px; }
   @keyframes show { to { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .word { animation-duration: 0s; animation-delay: 0s !important; } }
 
@@ -86,6 +90,31 @@
     if (data.source) box.append(add("p", "source", "المصدر: " + data.source));
   }
 
+  // The same question to Qwen, a ready-made model, only to compare it with ours
+  function addCompare(box, question) {
+    const button = add("button", "compare", "قارن مع نموذج جاهز (Qwen)");
+    button.onclick = async () => {
+      button.disabled = true;
+      button.textContent = "Qwen يكتب... أول مرة قد تأخذ نصف دقيقة";
+      const result = add("div", "qwen");
+      try {
+        const response = await fetch("/qwen", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question })
+        });
+        if (!response.ok) throw new Error();
+        result.append(add("p", "plain", "Qwen: " + (await response.json()).answer),
+                      add("p", "note", "للمقارنة فقط: نموذج عام لم ندرّبه على أحكامنا، وقد يخترع حكماً غير صحيح."));
+      } catch {
+        result.append(add("p", "note", "Qwen لا يعمل. تأكد أن نافذة Ollama مفتوحة."));
+      }
+      button.replaceWith(result);
+      result.scrollIntoView({ block: "nearest" });
+    };
+    box.append(add("div", "break"), button);
+  }
+
   async function ask(question) {
     const box = add("div", "answer");
     $("log").append(add("p", "question", question), box);
@@ -96,6 +125,7 @@
         body: JSON.stringify({ question })
       });
       showAnswer(box, await response.json());
+      addCompare(box, question);
     } catch {
       box.append(add("p", "plain", "الخادم لا يرد. تأكد أن نافذة الخادم ما زالت مفتوحة ثم أعد السؤال."));
     }

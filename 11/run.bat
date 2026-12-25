@@ -9,11 +9,15 @@ if not exist salah_model.pt (
     "%PY%" train.py
 )
 
-echo [1/2] FastAPI (port 8001)...
+echo [1/3] Ollama, for the comparison with Qwen (port 11434)...
+set "OLLAMA_MODELS=D:\nlp-tools\ollama-models"
+if exist "D:\nlp-tools\ollama\ollama.exe" start "Ollama - keep open" cmd /k "D:\nlp-tools\ollama\ollama.exe" serve
+
+echo [2/3] FastAPI (port 8001)...
 start "FastAPI - keep open" cmd /k ""%PY%" -m uvicorn app:app --port 8001"
 :wait_api
 ping -n 2 127.0.0.1 >nul
 curl -s -f -o nul http://127.0.0.1:8001 || goto wait_api
 
-echo [2/2] Opening the page
+echo [3/3] Opening the page
 start "" http://127.0.0.1:8001
