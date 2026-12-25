@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>زيتونة | خدمة العملاء</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700&family=Reem+Kufi:wght@600&display=swap">
+<style>
+  :root { --ink:#1d2a14; --olive:#3f5a23; --leaf:#e3ebd7; --paper:#fbfcf8; --thread:#a3162e; --line:#c5d1b4; }
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 17px/1.7 Almarai, "Segoe UI", Tahoma, sans-serif; color: var(--ink); background: var(--leaf);
+         display: grid; grid-template-columns: 5fr 6fr; height: 100vh; }
+
+  /* the shop, and what happened inside the search */
+  .shop { padding: 6vh 5vw; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; overflow: auto; }
+  .shop h1 { font: 600 76px/1.2 "Reem Kufi", "Segoe UI", sans-serif; color: var(--olive); }
+  .shop h1 + p { font-size: 20px; }
+  .inside h2 { font-size: 19px; margin-bottom: 12px; }
+  .stitches { display: flex; align-items: center; gap: 3px; color: var(--line); }
+  .stitches i { flex: 1; max-width: 17px; aspect-ratio: 1; background:
+      linear-gradient(45deg, transparent 38%, currentColor 38% 62%, transparent 62%),
+      linear-gradient(-45deg, transparent 38%, currentColor 38% 62%, transparent 62%); }
+  .stitches i.on { color: var(--thread); }
+  .stitches b { width: 3px; height: 38px; margin: 0 4px; background: var(--ink); }
+  .inside p { margin-top: 12px; min-height: 1.7em; }
+
+  /* the chat */
+  .chat { background: var(--paper); display: flex; flex-direction: column; height: 100vh; padding: 28px 4vw 24px; }
+  #log { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 12px; padding-bottom: 16px; }
+  .msg { max-width: 78%; padding: 10px 16px; }
+  .bot { align-self: flex-start; background: var(--leaf); border-radius: 4px 18px 18px 18px; }
+  .me  { align-self: flex-end; background: var(--olive); color: #fff; border-radius: 18px 4px 18px 18px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  button { font: inherit; cursor: pointer; border: 1px solid var(--olive); background: none; color: var(--olive);
+           padding: 4px 14px; border-radius: 6px; }
+  button:hover { background: var(--leaf); }
+  form { display: flex; gap: 10px; }
+  input { flex: 1; min-width: 0; font: inherit; padding: 10px 14px; border: 1px solid var(--olive); border-radius: 6px; background: #fff; }
+  form button { background: var(--olive); color: #fff; padding: 8px 26px; }
+  form button:hover { background: var(--ink); }
+  :focus-visible { outline: 3px solid var(--thread); outline-offset: 2px; }
+
+  @media (max-width: 820px) {
+    body { grid-template-columns: 1fr; height: auto; }
+    .shop { padding: 24px; } .shop h1 { font-size: 48px; } .chat { height: 80vh; }
+  }
+</style>
+</head>
+<body>
+  <section class="shop">
+    <div>
+      <h1>زيتونة</h1>
+      <p>زيت وزعتر وتطريز من بلادنا، لباب بيتك.</p>
+    </div>
+    <div class="inside" aria-live="polite">
+      <h2>درجة التطابق مع الأسئلة المخزّنة</h2>
+      <div class="stitches" id="stitches"></div>
+      <p id="score">الخط الأسود هو الحد الأدنى. اسأل سؤالاً لترى درجته.</p>
+      <p id="matched"></p>
+    </div>
+  </section>
+
+  <main class="chat">
+    <div id="log"></div>
+    <div class="chips" id="chips"></div>
+    <form id="form">
+      <input id="box" placeholder="اكتب سؤالك عن الطلب أو التوصيل" aria-label="سؤالك" autocomplete="off">
+      <button>اسأل</button>
+    </form>
+  </main>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const STITCH = 0.5, STITCHES = 28;          // each stitch is half a point of _score
+
+  function say(text, who) {
+    const p = document.createElement("p");
+    p.className = "msg " + who;
+    p.textContent = text;
+    $("log").append(p);
+    p.scrollIntoView({ block: "end" });
+  }
+
+  function drawScore(score, threshold) {
+    const limit = threshold / STITCH;
+    let html = "";
+    for (let i = 0; i < STITCHES; i++) {
+      if (i === limit) html += "<b></b>";
+      html += `<i class="${i < Math.round(score / STITCH) ? "on" : ""}"></i>`;
+    }
+    $("stitches").innerHTML = html;
+  }
+
+  async function ask(question) {
+    say(question, "me");
+    try {
+      const response = await fetch("/support", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question })
+      });
+      const data = await response.json();
+      say(data.answer, "bot");
+      drawScore(data.score, data.threshold);
+      $("score").textContent = `الدرجة ${data.score.toFixed(2)} والحد الأدنى ${data.threshold}` +
+                               (data.found ? "، فالإجابة مقبولة." : "، فأرجعنا الرد الاحتياطي.");
+      $("matched").textContent = data.found ? "أقرب سؤال مخزّن: " + data.matched_question : "";
+    } catch {
+      say("الخادم لا يرد. تأكد أن نافذة run.bat ما زالت مفتوحة ثم أعد الإرسال.", "bot");
+    }
+  }
+
+  $("form").onsubmit = event => {
+    event.preventDefault();
+    const text = $("box").value.trim();
+    $("box").value = "";
+    if (text) ask(text);
+  };
+
+  for (const text of ["قديش التوصيل؟", "بدي ارجع المنتج", "وين طلبي؟", "كيف أطبخ مقلوبة؟"]) {
+    const chip = document.createElement("button");
+    chip.textContent = text;
+    chip.onclick = () => ask(text);
+    $("chips").append(chip);
+  }
+
+  drawScore(0, 3);
+  say("أهلاً بك في زيتونة. كيف أساعدك؟", "bot");
+</script>
+</body>
+</html>

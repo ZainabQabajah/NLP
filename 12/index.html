@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مساعد جامعة بوليتكنك فلسطين</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;800&display=swap">
+<style>
+  :root { --green:#00693e; --red:#c2122d; --mist:#e6eef0; --ink:#17302a; }
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 18px/1.6 Tajawal, "Segoe UI", Tahoma, sans-serif; color: var(--ink); background: var(--mist);
+         height: 100vh; display: grid; grid-template-columns: 5fr 6fr; }
+
+  .side { display: flex; flex-direction: column; justify-content: center; gap: 28px; padding: 5vw; }
+  h1 { font-size: 42px; font-weight: 800; line-height: 1.25; }
+
+  /* the student card: its blanks are filled by what Rasa understands */
+  .card { background: #fff; border: 2px solid var(--green); border-radius: 16px; overflow: hidden; max-width: 460px; }
+  .card h2 { background: var(--green); color: #fff; font-size: 20px; font-weight: 500; padding: 10px 22px; }
+  dl { padding: 18px 22px 22px; display: grid; gap: 14px; }
+  dt { font-size: 15px; }
+  dd { margin: 0; font-size: 22px; font-weight: 800; min-height: 1.75em; border-bottom: 2px dotted var(--green); }
+  #major { color: var(--red); }
+  #intent { text-align: right; }
+
+  main { background: #fff; height: 100vh; display: flex; flex-direction: column; padding: 26px 4vw 22px; }
+  #log { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 10px; padding-bottom: 14px; }
+  .msg { max-width: 82%; padding: 9px 16px; white-space: pre-line; }
+  .bot { align-self: flex-start; background: var(--mist); border-radius: 14px 14px 14px 2px; }
+  .me { align-self: flex-end; background: var(--green); color: #fff; border-radius: 14px 14px 2px 14px; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+  button { font: inherit; cursor: pointer; border: 1px solid var(--green); background: #fff; color: var(--green);
+           border-radius: 8px; padding: 3px 14px; }
+  button:hover { background: var(--mist); }
+  form { display: flex; gap: 10px; }
+  input { flex: 1; min-width: 0; font: inherit; padding: 9px 14px; border: 1px solid var(--green); border-radius: 8px; }
+  form button { background: var(--green); color: #fff; padding: 8px 26px; }
+  form button:hover { background: var(--ink); }
+  :focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+  @media (max-width: 820px) { body { grid-template-columns: 1fr; height: auto; } main { height: 80vh; } h1 { font-size: 30px; } }
+</style>
+</head>
+<body>
+  <section class="side">
+    <h1>مساعد جامعة بوليتكنك فلسطين</h1>
+    <div class="card" aria-live="polite">
+      <h2>ماذا فهم Rasa؟</h2>
+      <dl>
+        <div><dt>النية (intent)</dt><dd id="intent" dir="ltr"></dd></div>
+        <div><dt>درجة الثقة</dt><dd id="confidence"></dd></div>
+        <div><dt>التخصص المحفوظ في الذاكرة (slot)</dt><dd id="major"></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <main>
+    <div id="log"></div>
+    <form id="form">
+      <input id="box" placeholder="اسأل عن التسجيل أو الرسوم أو القبول" aria-label="رسالتك" autocomplete="off">
+      <button>أرسل</button>
+    </form>
+  </main>
+
+<script>
+  const RASA = "http://127.0.0.1:5005";
+  const sender = "student-" + Date.now();       // every page load is a new conversation
+  const $ = id => document.getElementById(id);
+
+  async function post(path, body) {
+    const response = await fetch(RASA + path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    return response.json();
+  }
+
+  function say(text, who) {
+    const p = document.createElement("p");
+    p.className = "msg " + who;
+    p.textContent = text;
+    $("log").append(p);
+  }
+
+  function showButtons(buttons) {
+    const row = document.createElement("div");
+    row.className = "buttons";
+    for (const { title, payload } of buttons) {
+      const button = document.createElement("button");
+      button.textContent = title;
+      button.onclick = () => send(payload, title);
+      row.append(button);
+    }
+    $("log").append(row);
+  }
+
+  // message is what Rasa receives; shown is what the student sees
+  async function send(message, shown = message) {
+    say(shown, "me");
+    try {
+      // 1. The bot's replies, through the REST channel
+      for (const reply of await post("/webhooks/rest/webhook", { sender, message })) {
+        if (reply.text) say(reply.text, "bot");
+        if (reply.buttons) showButtons(reply.buttons);
+      }
+      // 2. What it understood and what it remembers, for the card
+      const tracker = await (await fetch(`${RASA}/conversations/${sender}/tracker`)).json();
+      const intent = tracker.latest_message.intent;
+      $("intent").textContent = intent.name;
+      $("confidence").textContent = Math.round(intent.confidence * 100) + "%";
+      $("major").textContent = tracker.slots.major || "";
+    } catch {
+      say("خادم Rasa لا يرد. تأكد أن نافذتي Rasa مفتوحتان ثم أعد الإرسال.", "bot");
+    }
+    $("log").scrollTop = $("log").scrollHeight;
+  }
+
+  $("form").onsubmit = event => {
+    event.preventDefault();
+    const text = $("box").value.trim();
+    $("box").value = "";
+    if (text) send(text);
+  };
+
+  send("/greet", "مرحبا");
+</script>
+</body>
+</html>

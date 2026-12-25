@@ -1,0 +1,24 @@
+# How the bot understands Arabic (pipeline) and decides what to do next (policies)
+recipe: default.v1
+assistant_id: ppu_assistant
+language: ar
+
+pipeline:
+  - name: WhitespaceTokenizer          # splits the message into words
+  - name: LexicalSyntacticFeaturizer
+  - name: CountVectorsFeaturizer       # whole words
+  - name: CountVectorsFeaturizer       # pieces of words: helps with ال and spelling mistakes
+    analyzer: char_wb
+    min_ngram: 2
+    max_ngram: 4
+  - name: DIETClassifier               # finds the intent and the entity
+    epochs: 100
+    constrain_similarities: true
+    random_seed: 42
+  - name: EntitySynonymMapper          # هندسة كمبيوتر -> هندسة الحاسوب
+  - name: FallbackClassifier           # not confident enough -> nlu_fallback
+    threshold: 0.6
+    ambiguity_threshold: 0.1
+
+policies:
+  - name: RulePolicy                   # follows data/rules.yml

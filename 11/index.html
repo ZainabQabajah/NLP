@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>رفيق الصلاة</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700&family=Amiri:wght@400;700&display=swap">
+<style>
+  :root { --cobalt:#1c3f94; --tile:#0a7f8c; --gold:#c98a00; --glaze:#eaf3f8; --ink:#14264d; }
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 17px/1.7 Almarai, "Segoe UI", Tahoma, sans-serif; color: var(--ink); background: #fff;
+         height: 100vh; display: grid; grid-template-rows: auto 1fr auto; }
+
+  header { background: var(--cobalt) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cg fill='none' stroke='%2366c6d1' stroke-opacity='.45' stroke-width='1.5'%3E%3Crect x='18' y='18' width='36' height='36'/%3E%3Crect x='18' y='18' width='36' height='36' transform='rotate(45 36 36)'/%3E%3C/g%3E%3C/svg%3E");
+           color: #fff; text-align: center; padding: 22px; border-bottom: 6px solid var(--tile); }
+  header div { display: inline-block; background: var(--cobalt); padding: 4px 36px 10px; }
+  h1 { font: 700 46px/1.4 Amiri, "Traditional Arabic", serif; }
+
+  #log { overflow: auto; padding: 28px max(24px, calc(50vw - 430px)); }
+  .question { color: var(--tile); font-weight: 700; margin-top: 30px; }
+  .answer { display: flex; flex-wrap: wrap; gap: 2px 14px; padding-bottom: 22px; border-bottom: 1px solid #cfe0ea; }
+
+  /* every generated word, with the model's probability under it */
+  .word { font: 400 31px/1.7 Amiri, "Traditional Arabic", serif; text-align: center; opacity: 0; animation: show .2s forwards; }
+  .word small { display: block; font: 13px/1 Almarai, sans-serif; color: var(--tile); }
+  .word.weak small { color: var(--gold); font-weight: 700; }
+  .plain { font-size: 19px; }
+  .source { flex-basis: 100%; margin-top: 8px; font-size: 16px; color: var(--cobalt); }
+  .note { flex-basis: 100%; font-size: 15px; color: var(--gold); }
+  @keyframes show { to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .word { animation-duration: 0s; animation-delay: 0s !important; } }
+
+  footer { background: var(--glaze); padding: 16px max(24px, calc(50vw - 430px)) 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  button { font: inherit; cursor: pointer; border: 1px solid var(--tile); background: #fff; color: var(--tile); padding: 3px 14px; }
+  button:hover { background: var(--tile); color: #fff; }
+  form { display: flex; gap: 10px; }
+  input { flex: 1; min-width: 0; font: inherit; padding: 10px 14px; border: 1px solid var(--cobalt); background: #fff; }
+  form button { background: var(--cobalt); border-color: var(--cobalt); color: #fff; padding: 8px 28px; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  footer p { font-size: 14px; margin-top: 10px; }
+  @media (max-width: 600px) { h1 { font-size: 34px; } .word { font-size: 25px; } }
+</style>
+</head>
+<body>
+  <header><div>
+    <h1>رفيق الصلاة</h1>
+    <p>اسأل عن أحكام الصلاة، والنموذج يكتب الجواب كلمة كلمة</p>
+  </div></header>
+
+  <main id="log" aria-live="polite">
+    <p class="plain">الرقم تحت كل كلمة هو ثقة النموذج بها لحظة توليدها.</p>
+  </main>
+
+  <footer>
+    <div class="chips" id="chips"></div>
+    <form id="form">
+      <input id="box" placeholder="اكتب سؤالك عن الصلاة" aria-label="سؤالك" autocomplete="off">
+      <button>اسأل</button>
+    </form>
+    <p>مشروع تعليمي وليس فتوى. في الحالات الخاصة اسأل أهل العلم.</p>
+  </footer>
+
+<script>
+  const $ = id => document.getElementById(id);
+
+  function add(tag, className, text = "") {
+    const element = document.createElement(tag);
+    element.className = className;
+    element.textContent = text;
+    return element;
+  }
+
+  function showAnswer(box, data) {
+    if (!data.answered) {
+      box.append(add("p", "plain", data.answer),
+                 add("p", "note", `أضعف كلمة ولّدها النموذج كانت بثقة ${Math.round(data.confidence * 100)}%.`));
+      return;
+    }
+    data.words.forEach((item, i) => {
+      const word = add("span", item.probability < 0.8 ? "word weak" : "word", item.word);
+      word.append(add("small", "", Math.round(item.probability * 100) + "%"));
+      word.style.animationDelay = i * 0.18 + "s";       // one word at a time, like the decoder
+      box.append(word);
+    });
+    if (data.source) box.append(add("p", "source", "المصدر: " + data.source));
+  }
+
+  async function ask(question) {
+    const box = add("div", "answer");
+    $("log").append(add("p", "question", question), box);
+    try {
+      const response = await fetch("/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question })
+      });
+      showAnswer(box, await response.json());
+    } catch {
+      box.append(add("p", "plain", "الخادم لا يرد. تأكد أن نافذة الخادم ما زالت مفتوحة ثم أعد السؤال."));
+    }
+    $("log").scrollTop = $("log").scrollHeight;
+  }
+
+  $("form").onsubmit = event => {
+    event.preventDefault();
+    const text = $("box").value.trim();
+    $("box").value = "";
+    if (text) ask(text);
+  };
+
+  for (const text of ["كم ركعة المغرب؟", "شو طريقة سجود السهو؟", "كيف يقصر المسافر الصلاة؟", "ما هي شروط الزكاة؟"]) {
+    const chip = add("button", "", text);
+    chip.onclick = () => ask(text);
+    $("chips").append(chip);
+  }
+</script>
+</body>
+</html>

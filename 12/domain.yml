@@ -1,0 +1,57 @@
+# What the bot knows: intents, entity, slot, replies and custom actions
+version: "3.1"
+
+intents:
+  - greet
+  - goodbye
+  - thank
+  - ask_registration
+  - ask_majors
+  - ask_fees
+  - ask_admission
+  - give_major
+  - out_of_scope
+
+entities:
+  - major
+
+slots:
+  major:                               # remembered for the whole conversation
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_entity
+        entity: major
+
+responses:
+  utter_greet:
+    - text: "أهلاً بك في مساعد جامعة بوليتكنك فلسطين. عن ماذا تريد أن تسأل؟"
+      buttons:
+        - title: "التسجيل"
+          payload: "/ask_registration"
+        - title: "التخصصات"
+          payload: "/ask_majors"
+        - title: "الرسوم"
+          payload: "/ask_fees"
+        - title: "شروط القبول"
+          payload: "/ask_admission"
+
+  utter_registration:
+    - text: "خطوات التسجيل:\n1. ادخل إلى بوابة الطالب.\n2. اختر المواد والشعب المناسبة.\n3. ادفع القسط ليثبت تسجيلك.\nمواعيد التسجيل تُعلن على موقع الجامعة قبل بداية كل فصل."
+
+  utter_thank:
+    - text: "العفو، بالتوفيق!"
+
+  utter_goodbye:
+    - text: "مع السلامة، نراك في الجامعة."
+
+  utter_default:
+    - text: "لم أفهم سؤالك. أستطيع مساعدتك في التسجيل والتخصصات والرسوم وشروط القبول."
+
+actions:
+  - action_list_majors
+  - action_major_info
+
+session_config:
+  session_expiration_time: 60
+  carry_over_slots_to_new_session: true
