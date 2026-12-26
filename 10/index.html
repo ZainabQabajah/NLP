@@ -35,6 +35,7 @@
            padding: 4px 14px; border-radius: 6px; }
   button:hover { background: var(--leaf); }
   form { display: flex; gap: 10px; }
+  .handoff { align-self: flex-start; width: 78%; }
   input { flex: 1; min-width: 0; font: inherit; padding: 10px 14px; border: 1px solid var(--olive); border-radius: 6px; background: #fff; }
   form button { background: var(--olive); color: #fff; padding: 8px 26px; }
   form button:hover { background: var(--ink); }
@@ -91,6 +92,36 @@
     $("stitches").innerHTML = html;
   }
 
+  // the bot does not know: offer to send the question to a person
+  function offerHandoff(question, score) {
+    const form = document.createElement("form");
+    form.className = "handoff";
+    form.innerHTML = `<button type="button">تحويل لخدمة العملاء</button>`;
+    $("log").append(form);
+    form.querySelector("button").onclick = () => {
+      form.innerHTML = `<input type="email" required dir="ltr" placeholder="name@example.com" aria-label="بريدك الإلكتروني"><button>إرسال</button>`;
+      form.querySelector("input").focus();
+    };
+    form.onsubmit = async event => {
+      event.preventDefault();
+      const email = form.querySelector("input").value.trim();
+      const response = await fetch("/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, question, score })
+      }).catch(() => ({ status: 0 }));
+      if (response.status === 200) {
+        form.remove();
+        say(`وصل سؤالك إلى خدمة العملاء، وسيصلك الرد على ${email}`, "bot");
+      } else if (response.status === 422) {
+        say("البريد غير صحيح. اكتبه مثل name@example.com", "bot");
+      } else {
+        say("لم يُرسل سؤالك. تأكد أن Mailpit يعمل ثم أعد الإرسال.", "bot");
+      }
+    };
+    form.scrollIntoView({ block: "end" });
+  }
+
   async function ask(question) {
     say(question, "me");
     try {
@@ -101,6 +132,7 @@
       });
       const data = await response.json();
       say(data.answer, "bot");
+      if (!data.found) offerHandoff(question, data.score);
       drawScore(data.score, data.threshold);
       $("score").textContent = `الدرجة ${data.score.toFixed(2)} والحد الأدنى ${data.threshold}` +
                                (data.found ? "، فالإجابة مقبولة." : "، فأرجعنا الرد الاحتياطي.");

@@ -1,18 +1,22 @@
 # Assignment 10: a FastAPI customer-support bot backed by Elasticsearch
 # (follows Chapter 10, Section 7: Code 10.9 and Code 10.10)
 import json
+import smtplib
 from contextlib import asynccontextmanager
+from email.message import EmailMessage
 from pathlib import Path
 
 from elasticsearch import Elasticsearch
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 FOLDER = Path(__file__).parent
 INDEX = "zaytouna_faq"
 THRESHOLD = 3.0   # chosen with test_app.py: one shared common word (like "شو") stays below it
 FALLBACK = "لم أجد إجابة مؤكدة لسؤالك. جرّب صياغة ثانية، أو تواصل مع موظف خدمة العملاء."
+
+STAFF = "support@zaytouna.example"   # customer service; Mailpit catches the e-mail on this computer
 
 # A long timeout, because Elasticsearch is slow in its first minute after starting
 es = Elasticsearch("http://127.0.0.1:9200", request_timeout=120)
@@ -73,6 +77,31 @@ class SupportOut(BaseModel):
 @app.post("/support", response_model=SupportOut)
 def support(payload: SupportIn):
     return find_answer(payload.question)
+
+
+# ---------- 4. Hand the question over to customer service ----------
+class ContactIn(BaseModel):
+    email: str = Field(pattern=r"^[A-Za-z0-9._+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$")
+    question: str
+    score: float = 0
+
+
+@app.post("/contact")
+def contact(payload: ContactIn):
+    message = EmailMessage()
+    message["Subject"] = "سؤال زبون يحتاج إلى موظف"
+    message["From"] = "bot@zaytouna.example"
+    message["To"] = STAFF
+    message["Reply-To"] = payload.email   # the employee answers the customer directly
+    message.set_content(f"السؤال: {payload.question}\n"
+                        f"درجة التطابق: {payload.score:.2f}\n"
+                        f"بريد الزبون: {payload.email}\n")
+    try:
+        with smtplib.SMTP("127.0.0.1", 1025, timeout=5) as mailpit:
+            mailpit.send_message(message)
+    except OSError:
+        raise HTTPException(503, "Mailpit is not running")
+    return {"sent": True}
 
 
 @app.get("/", include_in_schema=False)

@@ -67,6 +67,7 @@ def main():
         print("\nInvalid requests are rejected by Pydantic:")
         print("  missing field ->", client.post("/support", json={}).status_code)
         print("  wrong type    ->", client.post("/support", json={"question": 123}).status_code)
+        print("  wrong e-mail  ->", client.post("/contact", json={"email": "zainab", "question": "مرحبا"}).status_code)
 
     print(f"\nThreshold {THRESHOLD}: {correct}/{len(IN_SCOPE) + len(OUT_OF_SCOPE)} correct")
 
