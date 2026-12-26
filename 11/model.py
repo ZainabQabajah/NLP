@@ -21,7 +21,7 @@ def clean(question):
 
 
 def to_ids(words, vocab):
-    return torch.tensor([vocab.get(word, vocab[UNK]) for word in words])
+    return torch.tensor([vocab.get(word, vocab[UNK]) for word in words], dtype=torch.long)
 
 
 class Encoder(nn.Module):
@@ -83,7 +83,7 @@ def save_model(model):
 
 
 def load_model():
-    saved = torch.load(MODEL_FILE, weights_only=True)
+    saved = torch.load(MODEL_FILE, map_location="cpu", weights_only=True)
     model = Seq2Seq(saved["question_words"], saved["answer_words"])
     model.load_state_dict(saved["weights"])
     return model.eval()

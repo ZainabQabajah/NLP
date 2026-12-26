@@ -77,8 +77,13 @@
 
   function showAnswer(box, data) {
     if (!data.answered) {
-      box.append(add("p", "plain", data.answer),
-                 add("p", "note", `أضعف كلمة ولّدها النموذج كانت بثقة ${Math.round(data.confidence * 100)}%.`));
+      box.append(add("p", "plain", data.answer));
+      if (data.words && data.words.length > 0) {
+        const noteText = data.confidence >= 0.7
+          ? "نصف كلمات السؤال أو أكثر غير معروفة للنموذج."
+          : `أضعف كلمة ولّدها النموذج كانت بثقة ${Math.round(data.confidence * 100)}%.`;
+        box.append(add("p", "note", noteText));
+      }
       return;
     }
     data.words.forEach((item, i) => {
@@ -124,6 +129,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ question })
       });
+      if (!response.ok) throw new Error();
       showAnswer(box, await response.json());
       addCompare(box, question);
     } catch {

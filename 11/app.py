@@ -46,10 +46,18 @@ class QwenOut(BaseModel):
 
 def answer_question(question):
     words = clean(question)
+    if not words:
+        return {
+            "answer": FALLBACK,
+            "source": "",
+            "answered": False,
+            "confidence": 0.0,
+            "words": [],
+        }
     known = [word for word in words if word in model.question_vocab]
     generated = model.generate(question)
     # The weakest word tells us whether the model hesitated anywhere in the sentence
-    confidence = min((probability for _, probability in generated), default=0)
+    confidence = min((probability for _, probability in generated), default=0.0)
     answered = len(known) * 2 > len(words) and confidence >= MIN_CONFIDENCE
     answer = " ".join(word for word, _ in generated) if answered else FALLBACK
     return {
@@ -72,11 +80,14 @@ async def ask(payload: QuestionIn):
 @app.post("/qwen", response_model=QwenOut)
 async def ask_qwen(payload: QuestionIn):
     """Qwen was not trained on our rulings, so it may invent. Its answer never replaces ours."""
+    question = payload.question.strip()
+    if not question:
+        raise HTTPException(400, "Question cannot be empty")
     body = {
         "model": QWEN,
         "messages": [
             {"role": "system", "content": "أنت مساعد في أحكام الصلاة. أجب بالعربية بجملة واحدة قصيرة."},
-            {"role": "user", "content": payload.question},
+            {"role": "user", "content": question},
         ],
         "options": {"temperature": 0, "num_predict": 120},   # most likely words, short answer
         "keep_alive": "30m",
@@ -86,9 +97,13 @@ async def ask_qwen(payload: QuestionIn):
         async with httpx.AsyncClient(timeout=120) as client:
             response = await client.post(OLLAMA_URL, json=body)
             response.raise_for_status()
+            data = response.json()
+            answer = data["message"]["content"]
     except httpx.HTTPError:
         raise HTTPException(503, "Qwen is not running")
-    return {"answer": response.json()["message"]["content"]}
+    except (ValueError, KeyError, TypeError):
+        raise HTTPException(502, "Invalid response from Qwen")
+    return {"answer": answer}
 
 
 @app.get("/", include_in_schema=False)
