@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مستشفى الياسمين | المواعيد</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700&family=El+Messiri:wght@600&display=swap">
+<style>
+  :root { --ink:#1c2850; --sky:#d9e5f5; --petal:#fff; --pollen:#f2bd2c; --leaf:#2f6f62; --stem:#93a9c9; }
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 17px/1.7 Almarai, "Segoe UI", Tahoma, sans-serif; color: var(--ink); background: var(--sky);
+         display: grid; grid-template-columns: 4fr 5fr; height: 100vh; }
+
+  /* the hospital, and a jasmine branch: one flower opens for every finished step */
+  .hospital { padding: 6vh 5vw; display: flex; flex-direction: column; gap: 5vh; overflow: auto; }
+  h1 { font: 600 60px/1.25 "El Messiri", "Segoe UI", sans-serif; }
+  h1 + p { font-size: 20px; }
+  .branch { list-style: none; padding: 0; }
+  .branch li { display: flex; align-items: center; gap: 14px; height: 50px; position: relative; color: #4d5f85; }
+  .branch li + li::before { content: ""; position: absolute; right: 21px; top: -14px; width: 3px; height: 28px; background: var(--stem); }
+  .branch li.done::before, .branch li.now::before { background: var(--leaf); }
+  .branch svg { width: 45px; height: 45px; position: relative; flex: none; }
+  .petals { fill: var(--petal); stroke: var(--stem); transform: scale(.3); transition: transform .5s; }
+  .done .petals { transform: none; }
+  .middle { fill: var(--stem); }
+  .done .middle, .now .middle { fill: var(--pollen); }
+  .done, .now { color: var(--ink) !important; }
+  .now { font-weight: 700; }
+
+  /* the chat */
+  .chat { background: #fff; display: flex; flex-direction: column; height: 100vh; padding: 28px 4vw 20px; }
+  #log { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 12px; padding-bottom: 16px; }
+  .msg { max-width: 80%; padding: 10px 16px; white-space: pre-line; }
+  .bot { align-self: flex-start; background: #edf3fb; border-radius: 4px 18px 18px 18px; }
+  .me  { align-self: flex-end; background: var(--ink); color: #fff; border-radius: 18px 4px 18px 18px; }
+  .options { display: flex; flex-wrap: wrap; gap: 8px; }
+  .menu { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  button { font: inherit; cursor: pointer; border: 1px solid var(--leaf); background: #fff; color: var(--leaf);
+           padding: 5px 16px; border-radius: 22px; }
+  button:hover:enabled { background: var(--leaf); color: #fff; }
+  button:disabled { cursor: default; opacity: .45; }
+  form { display: flex; gap: 10px; }
+  input { flex: 1; min-width: 0; font: inherit; padding: 9px 18px; border: 1px solid var(--stem); border-radius: 24px; }
+  form button { background: var(--leaf); color: #fff; padding: 8px 26px; }
+  small { color: #4d5f85; margin-top: 10px; }
+  :focus-visible { outline: 3px solid var(--pollen); outline-offset: 2px; }
+
+  @media (max-width: 820px) {
+    body { grid-template-columns: 1fr; height: auto; }
+    .hospital { padding: 24px; } h1 { font-size: 40px; } .chat { height: 85vh; }
+  }
+  @media (prefers-reduced-motion: reduce) { .petals { transition: none; } }
+</style>
+</head>
+<body>
+  <section class="hospital">
+    <div>
+      <h1>مستشفى الياسمين</h1>
+      <p>احجز موعدك أو راجعه من هنا.</p>
+    </div>
+    <ol class="branch" id="branch"></ol>
+  </section>
+
+  <main class="chat">
+    <div id="log" aria-live="polite"></div>
+    <div class="menu" id="menu"></div>
+    <form id="form">
+      <input id="box" placeholder="اكتب هنا" aria-label="رسالتك" autocomplete="off">
+      <button>إرسال</button>
+    </form>
+    <small>مشروع تعليمي، والأطباء والمواعيد للتجربة فقط.</small>
+  </main>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const chatId = crypto.randomUUID();     // each visitor is a separate chat
+
+  // the states of bot.py, in the order the patient meets them
+  const FLOWS = {
+    "حجز موعد": { DEPARTMENT: "القسم", DOCTOR: "الطبيب", DAY: "اليوم", TIME: "الوقت", NAME: "الاسم",
+                  EMAIL: "البريد", CODE: "رمز التحقق", DONE: "حُفظ في قاعدة البيانات" },
+    "مواعيدي": { EMAIL: "البريد", CODE: "رمز التحقق", DONE: "المواعيد القادمة" },
+    "إلغاء موعد": { EMAIL: "البريد", CODE: "رمز التحقق", PICK: "اختيار الموعد", CONFIRM: "التأكيد", DONE: "أُلغي الموعد" }
+  };
+  let flow = "حجز موعد";
+
+  function drawBranch(state) {
+    const steps = Object.keys(FLOWS[flow]), reached = steps.indexOf(state);
+    const petals = [0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-12" rx="6" ry="10" transform="rotate(${a})"/>`).join("");
+    $("branch").innerHTML = "";
+    steps.forEach((step, i) => {
+      const li = document.createElement("li");
+      li.className = i < reached || state === "DONE" ? "done" : i === reached ? "now" : "";
+      li.innerHTML = `<svg viewBox="-24 -24 48 48" aria-hidden="true"><g class="petals">${petals}</g><circle class="middle" r="5"/></svg>`;
+      li.append(FLOWS[flow][step]);
+      $("branch").append(li);
+    });
+  }
+
+  function say(text, who) {
+    const p = document.createElement("p");
+    p.className = "msg " + who;
+    p.textContent = text;
+    $("log").append(p);
+    $("log").scrollTop = $("log").scrollHeight;
+  }
+
+  function addButtons(box, labels) {
+    for (const label of labels) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = label;
+      button.onclick = () => send(label);
+      box.append(button);
+    }
+  }
+
+  async function send(text) {
+    say(text, "me");
+    document.querySelectorAll(".options button").forEach(button => button.disabled = true);
+    try {
+      const response = await fetch("/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id: chatId, message: text })
+      });
+      const data = await response.json();
+      say(data.reply, "bot");
+      if (FLOWS[text]) flow = text;
+      drawBranch(data.state);
+      if (!FLOWS[data.buttons[0]]) {        // the menu is always at the bottom, no need to repeat it
+        const box = document.createElement("div");
+        box.className = "options";
+        addButtons(box, data.buttons);
+        $("log").append(box);
+        $("log").scrollTop = $("log").scrollHeight;
+      }
+    } catch {
+      say("الخادم لا يرد. تأكد أنه ما زال يعمل ثم أعد الإرسال.", "bot");
+    }
+    $("box").focus();
+  }
+
+  $("form").onsubmit = event => {
+    event.preventDefault();
+    const text = $("box").value.trim();
+    $("box").value = "";
+    if (text) send(text);
+  };
+
+  addButtons($("menu"), Object.keys(FLOWS));
+  drawBranch("MENU");
+  say("أهلاً بك في مستشفى الياسمين. اختر الخدمة من القائمة.", "bot");
+</script>
+</body>
+</html>

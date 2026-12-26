@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>زيتونة | بوت تيليجرام</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700&family=Reem+Kufi:wght@600&display=swap">
+<style>
+  :root { --ink:#1d2a14; --olive:#3f5a23; --leaf:#e3ebd7; --paper:#fbfcf8; --thread:#a3162e; --line:#c5d1b4; }
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 17px/1.7 Almarai, "Segoe UI", Tahoma, sans-serif; color: var(--ink); background: var(--leaf);
+         display: grid; grid-template-columns: 5fr 6fr; height: 100vh; }
+
+  /* the shop, and the JSON that travels between the chat and the bot */
+  .shop { padding: 5vh 5vw; display: flex; flex-direction: column; justify-content: space-between; gap: 28px; overflow: auto; }
+  .shop h1 { font: 600 76px/1.2 "Reem Kufi", "Segoe UI", sans-serif; color: var(--olive); }
+  .shop h1 + p { font-size: 20px; }
+  .inside h2 { font-size: 17px; margin: 18px 0 6px; }
+  pre { direction: ltr; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere;
+        font: 14px/1.6 Consolas, monospace; padding: 12px 16px; background: var(--paper); border-left: 4px solid var(--olive); }
+  #reply { border-color: var(--thread); }
+
+  /* the chat */
+  .chat { background: var(--paper); display: flex; flex-direction: column; height: 100vh; padding: 28px 4vw 24px; }
+  #log { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 12px; padding-bottom: 16px; }
+  .msg { max-width: 78%; padding: 10px 16px; white-space: pre-line; }
+  .bot { align-self: flex-start; background: var(--leaf); border-radius: 4px 18px 18px 18px; }
+  .me  { align-self: flex-end; background: var(--olive); color: #fff; border-radius: 18px 4px 18px 18px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  button { font: inherit; cursor: pointer; border: 1px solid var(--olive); background: none; color: var(--olive);
+           padding: 4px 14px; border-radius: 6px; }
+  button:hover { background: var(--leaf); }
+  form { display: flex; gap: 10px; }
+  input { flex: 1; min-width: 0; font: inherit; padding: 10px 14px; border: 1px solid var(--olive); border-radius: 6px; background: #fff; }
+  form button { background: var(--olive); color: #fff; padding: 8px 26px; }
+  form button:hover { background: var(--ink); }
+  :focus-visible { outline: 3px solid var(--thread); outline-offset: 2px; }
+
+  @media (max-width: 820px) {
+    body { grid-template-columns: 1fr; height: auto; }
+    .shop { padding: 24px; } .shop h1 { font-size: 48px; } .chat { height: 80vh; }
+  }
+</style>
+</head>
+<body>
+  <section class="shop">
+    <div>
+      <h1>زيتونة</h1>
+      <p>نفس البوت يرد هنا وعلى تيليجرام.</p>
+    </div>
+    <div class="inside">
+      <h2>الرسالة كما تصل إلى البوت (update)</h2>
+      <pre id="update">{ }</pre>
+      <h2>الرد الذي يرجعه البوت</h2>
+      <pre id="reply">{ }</pre>
+    </div>
+  </section>
+
+  <main class="chat">
+    <div id="log" aria-live="polite"></div>
+    <div class="chips" id="chips"></div>
+    <form id="form">
+      <input id="box" placeholder="اكتب رقم طلبك أو سؤالك" aria-label="رسالتك" autocomplete="off">
+      <button>إرسال</button>
+    </form>
+  </main>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const chatId = Math.floor(Math.random() * 1e9);   // each visitor is a separate chat
+  let messageId = 0;
+
+  function say(text, who) {
+    const p = document.createElement("p");
+    p.className = "msg " + who;
+    p.textContent = text;
+    $("log").append(p);
+    $("log").scrollTop = $("log").scrollHeight;
+  }
+
+  async function send(text) {
+    say(text, "me");
+    // the same shape as a real Telegram update (Code 13.1)
+    const update = { message: { message_id: ++messageId, chat: { id: chatId, type: "private" }, text } };
+    $("update").textContent = JSON.stringify(update, null, 2);
+    try {
+      const response = await fetch("/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(update)
+      });
+      const reply = await response.json();
+      $("reply").textContent = JSON.stringify(reply, null, 2);
+      say(reply.text, "bot");
+    } catch {
+      say("الخادم لا يرد. تأكد أنه ما زال يعمل ثم أعد الإرسال.", "bot");
+    }
+  }
+
+  $("form").onsubmit = event => {
+    event.preventDefault();
+    const text = $("box").value.trim();
+    $("box").value = "";
+    if (text) send(text);
+  };
+
+  for (const text of ["حالة الطلب", "تقديم شكوى", "ساعات العمل", "قديش التوصيل؟"]) {
+    const chip = document.createElement("button");
+    chip.textContent = text;
+    chip.onclick = () => send(text);
+    $("chips").append(chip);
+  }
+
+  say("أهلاً بك في خدمة عملاء زيتونة. اكتب رقم طلبك، مثل 1002، أو اختر من الأزرار.", "bot");
+</script>
+</body>
+</html>
