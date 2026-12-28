@@ -34,7 +34,7 @@
 
 ```
 pip install -r requirements.txt
-uvicorn app:app --port 8016
+python -m uvicorn app:app --port 8016
 ```
 
 الصفحة على http://127.0.0.1:8016 للتجربة بدون واتساب، وتعرض رد الـ TwiML كما يستلمه Twilio.

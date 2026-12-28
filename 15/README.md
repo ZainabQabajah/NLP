@@ -46,7 +46,7 @@
 
 ```
 pip install -r requirements.txt
-uvicorn app:app --port 8015
+python -m uvicorn app:app --port 8015
 ```
 
 الصفحة على http://127.0.0.1:8015 من **Chrome أو Edge**، واسمح باستخدام الميكروفون. التعرف على الصوت يحتاج إلى الإنترنت، ويمكن كتابة الآية بدلاً من قراءتها.

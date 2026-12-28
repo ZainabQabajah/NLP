@@ -34,12 +34,19 @@
 
 ## التشغيل
 
-على Windows: نقرتان على `run.bat`. أو يدوياً:
+على Windows: نقرتان على `run.bat`. أو يدوياً، في نافذتين تبقيان مفتوحتين.
+
+النافذة الأولى، صندوق البريد (غيّر المسار إلى مكان `mailpit.exe` على جهازك):
+
+```
+D:\nlp-tools\mailpit\mailpit.exe --listen 127.0.0.1:8025 --smtp 127.0.0.1:1025
+```
+
+النافذة الثانية، البوت:
 
 ```
 pip install -r requirements.txt
-mailpit --listen 127.0.0.1:8025 --smtp 127.0.0.1:1025
-uvicorn app:app --port 8014
+python -m uvicorn app:app --port 8014
 ```
 
 الصفحة على http://127.0.0.1:8014 والرموز تصل إلى صندوق [Mailpit](https://mailpit.axllent.org) على http://localhost:8025، وهو صندوق تجريبي على نفس الجهاز ولا يخرج منه بريد حقيقي.

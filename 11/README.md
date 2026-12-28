@@ -49,7 +49,7 @@
 ```
 pip install -r requirements.txt
 python train.py
-uvicorn app:app --port 8001
+python -m uvicorn app:app --port 8001
 ```
 
 ولزر المقارنة ثبّت [Ollama](https://ollama.com/download)، ثم نزّل النموذج مرة واحدة (حوالي 1 جيجا):

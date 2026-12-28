@@ -34,11 +34,11 @@
 2. ثبّت المكتبات وشغّل الخادم:
    ```
    pip install -r requirements.txt
-   uvicorn app:app --port 8000
+   python -m uvicorn app:app --port 8000
    ```
-3. (اختياري) لزر خدمة العملاء شغّل Mailpit، وصندوقه على http://localhost:8025:
+3. (اختياري) لزر خدمة العملاء شغّل Mailpit في نافذة ثانية، وصندوقه على http://localhost:8025. غيّر المسار إلى مكان `mailpit.exe` على جهازك:
    ```
-   mailpit --listen 127.0.0.1:8025 --smtp 127.0.0.1:1025
+   D:\nlp-tools\mailpit\mailpit.exe --listen 127.0.0.1:8025 --smtp 127.0.0.1:1025
    ```
 4. الصفحة على http://127.0.0.1:8000 وتوثيق الـ API على http://127.0.0.1:8000/docs
 

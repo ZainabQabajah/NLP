@@ -28,7 +28,7 @@
 
 ```
 pip install -r requirements.txt
-uvicorn app:app --port 8013
+python -m uvicorn app:app --port 8013
 ```
 
 الصفحة على http://127.0.0.1:8013
