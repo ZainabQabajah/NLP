@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مخبز سمسم | بوت واتساب</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@400;700&display=swap">
+<style>
+  :root { --crust:#8a3f12; --night:#14233a; --flour:#f4f7fb; --seed:#ffd98a; --mine:#d7f5cf; --line:#c9d4e2; }
+  * { box-sizing: border-box; margin: 0; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  body { font: 17px/1.7 Vazirmatn, "Segoe UI", Tahoma, sans-serif; color: var(--night); background: var(--flour);
+         display: grid; grid-template-columns: 1fr minmax(360px, 430px); gap: 5vw; height: 100vh; padding: 4vh 5vw; }
+
+  .about { display: flex; flex-direction: column; min-height: 0; }
+  h1 { font: 400 76px/1 Lalezar, sans-serif; color: var(--crust); }
+  h1 + p { font-size: 20px; margin: 8px 0 3vh; }
+  h2 { font-size: 17px; margin-bottom: 6px; }
+  .seeds { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 3vh; }
+  .seeds button { font: inherit; color: inherit; background: var(--seed); border: 0; border-radius: 50% / 60%; padding: 8px 22px; cursor: pointer; }
+  .seeds button:hover { background: var(--crust); color: #fff; }
+  pre { flex: 1; min-height: 120px; overflow: auto; direction: ltr; text-align: left; white-space: pre-wrap; background: var(--night); color: #e6edf7;
+        border-radius: 14px; padding: 18px 22px; font: 15px/1.8 Consolas, monospace; unicode-bidi: plaintext; }
+
+  .phone { display: flex; flex-direction: column; min-height: 0; background: #fff; border: 10px solid var(--night); border-radius: 38px; overflow: hidden; }
+  header { background: var(--crust); color: #fff; padding: 12px 20px; font-weight: 700; }
+  #log { flex: 1; overflow: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .msg { max-width: 85%; padding: 8px 14px; border-radius: 14px; white-space: pre-line; }
+  .bot { align-self: flex-start; background: #edf1f6; border-top-right-radius: 2px; }
+  .me { align-self: flex-end; background: var(--mine); border-top-left-radius: 2px; }
+  form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }
+  input { flex: 1; min-width: 0; font: inherit; padding: 7px 16px; border: 1px solid var(--line); border-radius: 22px; }
+  form button { font: inherit; font-weight: 700; color: #fff; background: var(--crust); border: 0; border-radius: 22px; padding: 6px 20px; cursor: pointer; }
+  :focus-visible { outline: 3px solid #3b82c4; outline-offset: 2px; }
+
+  @media (max-width: 860px) {
+    body { grid-template-columns: 1fr; height: auto; padding: 20px; gap: 24px; }
+    h1 { font-size: 54px; } .phone { height: 75vh; order: -1; }
+  }
+</style>
+</head>
+<body>
+  <section class="about">
+    <h1>مخبز سمسم</h1>
+    <p>اسأل المخبز على واتساب، وهنا نسخة للتجربة.</p>
+    <h2>أسئلة للتجربة</h2>
+    <div class="seeds" id="seeds"></div>
+    <h2>رد الخادم على Twilio (TwiML)</h2>
+    <pre id="xml">أرسل رسالة ليظهر الرد هنا.</pre>
+  </section>
+
+  <main class="phone">
+    <header>مخبز سمسم</header>
+    <div id="log" aria-live="polite"></div>
+    <form id="form">
+      <input id="box" placeholder="اكتب رسالة" aria-label="رسالتك" autocomplete="off">
+      <button>إرسال</button>
+    </form>
+  </main>
+
+<script>
+  const $ = id => document.getElementById(id);
+
+  function say(text, who) {
+    const p = document.createElement("p");
+    p.className = "msg " + who;
+    p.textContent = text;
+    $("log").append(p);
+    $("log").scrollTop = $("log").scrollHeight;
+  }
+
+  async function send(text) {
+    say(text, "me");
+    try {
+      // form fields, the way Twilio sends them, and not JSON
+      const response = await fetch("/chat", { method: "POST", body: new URLSearchParams({ Body: text }) });
+      const xml = await response.text();
+      $("xml").textContent = xml.replaceAll("><", ">\n<");
+      say(new DOMParser().parseFromString(xml, "text/xml").querySelector("Message").textContent, "bot");
+    } catch {
+      say("الخادم لا يرد. تأكد أنه ما زال يعمل ثم أعد الإرسال.", "bot");
+    }
+  }
+
+  for (const text of ["متى بتفتحوا؟", "قديش كيلو الخبز؟", "بتوصلوا على البيت؟", "بدي قالب كيك لعيد ميلاد", "بقدر أدفع فيزا؟", "كيف الطقس اليوم؟"]) {
+    const button = document.createElement("button");
+    button.textContent = text;
+    button.onclick = () => send(text);
+    $("seeds").append(button);
+  }
+  $("form").onsubmit = event => {
+    event.preventDefault();
+    const text = $("box").value.trim();
+    $("box").value = "";
+    if (text) send(text);
+  };
+  say("أهلاً بك في مخبز سمسم! اسألني عن الأسعار أو التوصيل أو ساعات العمل.", "bot");
+</script>
+</body>
+</html>
